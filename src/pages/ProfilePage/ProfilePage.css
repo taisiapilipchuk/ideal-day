@@ -1,280 +1,694 @@
-
-/* Основная страница */
-
 .profile-page {
-  min-height: 100vh;
-  box-sizing: border-box;
-  padding: 32px 24px 110px;
-  background: #f8f7f4;
-  color: #292929;
+  padding: 30px 20px 110px;
 }
 
-.profile-content {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-/* Заголовок */
-
-.profile-title {
-  margin: 8px 0 0;
-  font-size: 32px;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.7px;
-}
-
-.profile-subtitle {
-  margin: 12px 0 28px;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #77746d;
-}
-
-/* Карточка с данными */
-
-.profile-section {
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #eeece7;
-  border-radius: 24px;
-  box-shadow: 0 4px 18px rgba(40, 35, 25, 0.03);
-}
-
-.profile-section-title {
-  margin: 0 0 20px;
-  font-size: 19px;
-  font-weight: 600;
-}
-
-/* Поля профиля */
-
-.profile-field {
-  padding: 17px 0;
-  border-bottom: 1px solid #eeece7;
-}
-
-.profile-field:last-of-type {
-  border-bottom: none;
-}
-
-.profile-label {
-  display: block;
-  margin-bottom: 9px;
-  color: #89857c;
-  font-size: 13px;
-}
-
-.profile-field-value {
+.profile-header {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-header-label {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #98A2B3;
+}
+
+.profile-intro-title {
+  margin: 15px 0 25px;
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 50px;
+  letter-spacing: 0.012em;
+  color: #20252B;
+}
+
+.profile-intro-description {
+  margin: 25px 0;
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0.012em;
+  color: #667085;
+}
+
+.profile-user-card {
+  display: flex;
+  background-color: #F6F8FA;
+  border-radius: 24px;
+  padding: 32px 18px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 15px;
-  overflow-wrap: anywhere;
 }
 
-.profile-edit-button {
+.profile-user-info-wrapper {
   display: flex;
-  flex-shrink: 0;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #5644D8;
+
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 12px;
-  background: #f5f3ee;
-  color: #656158;
-  font-size: 20px;
-  cursor: pointer;
-  transition: background 0.2s ease;
+
+  font-family: 'Cormorant Garamond', serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.012em;
+  color: #FFFFFF;
+  flex-shrink: 0;
 }
 
-.profile-edit-button:hover {
-  background: #eae7df;
-}
-
-/* Редактирование данных */
-
-.profile-edit-form {
+.profile-user-info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.profile-input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 13px 14px;
-  border: 1px solid #dedbd2;
-  border-radius: 12px;
-  outline: none;
-  background: #fcfbf8;
-  color: #292929;
-  font: inherit;
-}
-
-.profile-input:focus {
-  border-color: #a9a394;
-}
-
-.profile-edit-buttons {
-  display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
-.profile-save-button,
-.profile-cancel-button {
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 14px;
+.profile-user-name {
+  margin: 0;
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.012em;
+  color: #20252B;
+}
+
+.profile-user-chronotype {
+font-family: 'Golos Text';
+font-style: normal;
+font-weight: 600;
+font-size: 10px;
+line-height: 14px;
+letter-spacing: 0.012em;
+color: #5644D8;
+padding: 4px 8px;
+border-radius: 100px;
+background-color: #FFFFFF;
+display: flex;
+justify-content: center;
+align-items: center;
+width: fit-content;
+}
+
+.profile-edit-button {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+.profile-section-title {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #98A2B3;
+  margin: 18px 0 12px 0;
+}
+
+.profile-menu-item {
+  display: flex;
+  background-color: #F6F8FA;
+  border-radius: 18px;
+  padding: 15px 16px;
+  border: none;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-menu-row {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-menu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.profile-menu-caption {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #667085;
+}
+
+.profile-menu-value {
+  font-family: 'Golos Text';
+  font-style: normal;
   font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0.012em;
+  color: #20252B;
 }
 
-.profile-save-button {
-  border: 1px solid #33332f;
-  background: #33332f;
-  color: #ffffff;
+.profile-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.profile-save-button:hover {
-  background: #4a4a44;
+.profile-menu-row--logout {
+  align-items: center;
 }
 
-.profile-cancel-button {
-  border: 1px solid #e5e2da;
-  background: #ffffff;
-  color: #55534d;
+.profile-menu-value--logout {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0.012em;
+  color: #D64545;
 }
 
-.profile-cancel-button:hover {
-  background: #f5f3ee;
+.profile-menu-icon--logout {
+  margin-top: 3px;
 }
 
-/* Уведомления */
 
-.profile-notifications {
+
+/* ===== PROFILE MODALS ===== */
+
+.profile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 22px;
-  border-top: 1px solid #eeece7;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 30, 40, 0.42);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: profile-overlay-appear 0.2s ease;
 }
 
-.profile-notifications-title {
+.profile-modal {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 34px 26px 26px;
+  border-radius: 28px;
+  background: #FFFFFF;
+  box-shadow: 0 20px 70px rgba(32, 37, 43, 0.18);
+  animation: profile-modal-appear 0.25s ease;
+}
+
+.profile-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.profile-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profile-modal-close img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.profile-modal-eyebrow {
+
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #98A2B3;
+}
+
+.profile-modal-title {
   margin: 0;
-  font-size: 15px;
+  color: #20252B;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.profile-modal-description {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0.01em;
+  color: #667085;
+}
+
+.profile-modal-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background: #5644D8;
+  color: #FFFFFF;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.profile-modal-label {
+  font-family: 'Golos Text';
+  display: block;
+  margin-bottom: 9px;
+  color: #20252B;
+  font-size: 12px;
   font-weight: 600;
 }
 
-.profile-notifications-description {
-  margin: 7px 0 0;
-  color: #89857c;
-  font-size: 13px;
-  line-height: 1.5;
+.profile-modal-input {
+  font-family: 'Golos Text';
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0 15px;
+  border: 1px solid #E8EBEF;
+  border-radius: 14px;
+  outline: none;
+  background: #F8F9FB;
+  color: #20252B;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.profile-toggle {
+.profile-date-input-wrapper {
   position: relative;
+  width: 100%;
+}
+
+.profile-date-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.profile-date-input {
+  width: 100%;
+  padding-right: 45px;
+}
+
+/* Системная иконка остаётся кликабельной, но невидимой */
+.profile-date-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 45px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Собственная иконка */
+.profile-date-input-icon {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.profile-chronotype-symbol img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.profile-modal-input:focus {
+  border-color: #5644D8;
+  box-shadow: 0 0 0 3px rgba(86, 68, 216, 0.1);
+}
+
+.profile-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.profile-modal-button {
+  flex: 1;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+
+font-family: 'Golos Text';
+font-style: normal;
+font-weight: 600;
+font-size: 14px;
+line-height: 20px;
+}
+
+.profile-modal-button:active {
+  transform: scale(0.98);
+}
+
+.profile-modal-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.profile-modal-button--secondary {
+  background: #F1F2F5;
+  color: #667085;
+}
+
+.profile-modal-button--primary {
+  background: #5644D8;
+  color: #FFFFFF;
+}
+
+/* Выбор хронотипа */
+
+.profile-chronotype-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.profile-chronotype-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #E8EBEF;
+  border-radius: 16px;
+  background: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.profile-chronotype-option--active {
+  border-color: #5644D8;
+  background: #F5F3FF;
+}
+
+.profile-chronotype-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-chronotype-name {
+  color: #20252B;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-chronotype-description {
+  color: #667085;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.profile-chronotype-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #D5D9E0;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 12px;
+}
+
+.profile-chronotype-option--active .profile-chronotype-check {
+  border-color: #5644D8;
+  background: #FFFFFF;
+}
+
+.profile-chronotype-check-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #5644D8;
+}
+
+/* Анимации */
+
+@keyframes profile-overlay-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes profile-modal-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 360px) {
+  .profile-modal {
+    padding: 30px 19px 21px;
+    border-radius: 24px;
+  }
+
+  .profile-modal-title {
+    font-size: 30px;
+  }
+}
+
+
+
+/* ===== Notifications modal ===== */
+
+.profile-notifications-modal .profile-modal-header {
+  margin-bottom: 8px;
+}
+
+.profile-notifications-modal .profile-modal-title {
+  margin-bottom: 12px;
+}
+
+.profile-notifications-modal .profile-modal-description {
+  margin-bottom: 28px;
+}
+
+/* Карточка напоминаний */
+
+.profile-notifications-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 17px 16px;
+  background: #F6F8FA;
+  border-radius: 22px;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.profile-notifications-card-icon img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.profile-notifications-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-notifications-card-title {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #20252b;
+}
+
+.profile-notifications-card-description {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #667085;
+}
+
+/* Переключатель */
+
+
+.profile-notifications-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
   width: 48px;
   height: 28px;
   padding: 3px;
+  box-sizing: border-box;
   border: none;
-  border-radius: 20px;
-  background: #d8d5cd;
+  border-radius: 100px;
+  background: #D9DDE5;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.25s ease;
 }
 
-.profile-toggle.is-active {
-  background: #45453e;
+.profile-notifications-switch--active {
+  background: #5644D8;
 }
 
-.profile-toggle-circle {
+.profile-notifications-switch-thumb {
   display: block;
   width: 22px;
   height: 22px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  transition: transform 0.2s ease;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(32, 37, 43, 0.12);
+  transform: translateX(0);
+  transition: transform 0.25s ease;
 }
 
-.profile-toggle.is-active .profile-toggle-circle {
+.profile-notifications-switch--active
+.profile-notifications-switch-thumb {
   transform: translateX(20px);
 }
 
-/* Кнопки внизу */
+.profile-notifications-switch:focus-visible {
+  outline: 2px solid #5644D8;
+  outline-offset: 3px;
+}
 
-.profile-logout-button {
-  display: block;
-  box-sizing: border-box;
+/* Состояние и пояснение */
+
+.profile-notifications-status {
+  margin: 10px 2px 26px;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: #667085;
+  transition: color 0.2s ease;
+}
+
+.profile-notifications-status--active {
+  color: #667085;
+}
+
+/* Кнопка */
+
+.profile-notifications-actions {
+  margin-top: auto;
+}
+
+.profile-notifications-actions .profile-modal-button {
   width: 100%;
-  margin-top: 24px;
-  padding: 15px 20px;
-  border: 1px solid #e5c9c5;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #a34f45;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.profile-logout-button:hover {
-  background: #fbf1ef;
-  border-color: #d9aaa3;
+/* Hover и focus */
+
+@media (hover: hover) {
+  .profile-notifications-switch:hover {
+    box-shadow: 0 0 0 4px rgba(86, 68, 216, 0.08);
+  }
 }
 
-.profile-logout-button:active {
-  background: #f5e5e2;
+.profile-notifications-switch:active
+.profile-notifications-switch-thumb {
+  transform: scale(0.92);
 }
 
-.profile-home-button {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 12px;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 14px;
-  background: transparent;
-  color: #454545;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease;
+.profile-notifications-switch--active:active
+.profile-notifications-switch-thumb {
+  transform: translateX(19px) scale(0.92);
 }
 
-.profile-home-button:hover {
-  background: #eeece7;
+.profile-notifications-switch:focus-visible {
+  outline: 2px solid #5644d8;
+  outline-offset: 3px;
 }
 
-/* Мобильная версия */
+/* Адаптация */
 
-@media (max-width: 480px) {
-  .profile-page {
-    padding: 26px 18px 110px;
+@media (max-width: 360px) {
+  .profile-notifications-card {
+    padding: 14px 12px;
+    gap: 10px;
   }
 
-  .profile-title {
-    font-size: 29px;
+  .profile-notifications-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
   }
 
-  .profile-section {
-    padding: 20px 18px;
-    border-radius: 20px;
-  }
-
-  .profile-section-title {
-    font-size: 18px;
+  .profile-notifications-card-description {
+    font-size: 10px;
   }
 }

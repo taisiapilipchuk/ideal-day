@@ -126,6 +126,7 @@
   flex-direction: column;
   gap: 10px;
   margin-bottom: 26px;
+  margin-top: 25px;
 }
 
 .biorhythms-cycle-item {
@@ -254,4 +255,397 @@
 /* Интеллектуальный */
 .biorhythms-value-card--intellectual .biorhythms-value-percent {
   color: #5644D8;
+}
+
+/* ================================
+   BIORHYTHMS CHART
+================================ */
+
+.biorhythms-chart-section {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.biorhythms-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+
+/* Заголовки графика */
+
+.biorhythms-chart-caption {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 500;
+  font-size: 9px;
+  line-height: 12px;
+  letter-spacing: 0.012em;
+  fill: #98A2B3;
+}
+
+.biorhythms-chart-y-labels {
+font-family: 'Golos Text';
+font-style: normal;
+font-weight: 400;
+font-size: 9px;
+line-height: 12px;
+letter-spacing: 0.012em;
+fill: #98A2B3;
+}
+
+.biorhythms-chart-day {
+font-family: 'Golos Text';
+font-style: normal;
+font-weight: 400;
+font-size: 10px;
+line-height: 14px;
+letter-spacing: 0.012em;
+color: #98A2B3;
+}
+
+
+/* Сетка */
+
+.biorhythms-chart-grid line {
+  stroke: #E1E6EC;
+  stroke-width: 1;
+}
+
+
+/* Подписи вертикальной шкалы */
+
+.biorhythms-chart-y-labels text {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 8px;
+  font-weight: 400;
+  fill: #98A2B3;
+}
+
+
+/* Вертикальная линия выбранного дня */
+
+.biorhythms-chart-selected-line {
+  stroke: #B5A8FF;
+  stroke-width: 1.5;
+}
+
+
+/* Плашка выбранного дня */
+
+.biorhythms-chart-selected-label {
+  fill: #5644D8;
+}
+
+.biorhythms-chart-selected-text {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  fill: #FFFFFF;
+}
+
+
+/* Точка выбранного дня */
+
+.biorhythms-chart-selected-dot {
+  fill: #5644D8;
+  stroke: #FFFFFF;
+  stroke-width: 2;
+}
+
+
+/* Линии биоритмов */
+
+.biorhythms-chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* Физический — teal */
+
+.biorhythms-chart-line--physical {
+  stroke: #087F83;
+}
+
+
+/* Эмоциональный — coral/pink */
+
+.biorhythms-chart-line--emotional {
+  stroke: #E46A91;
+}
+
+
+/* Интеллектуальный — indigo */
+
+.biorhythms-chart-line--intellectual {
+  stroke: #5644D8;
+}
+
+
+/* Дни недели */
+
+.biorhythms-chart-x-labels text {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  fill: #98A2B3;
+  text-anchor: middle;
+}
+
+/* Выбор дня на графике */
+.biorhythms-chart-x-labels text {
+  cursor: pointer;
+  transition: fill 0.2s ease;
+}
+
+.biorhythms-chart-x-labels text.is-selected {
+  fill: #5644D8;
+  font-weight: 600;
+}
+
+/* Перетаскиваемая плашка */
+.biorhythms-chart-selected-label {
+  cursor: grab;
+  pointer-events: all;
+  transition: fill 0.2s ease;
+}
+
+/* Когда зажали плашку */
+.biorhythms-chart-svg.is-dragging
+.biorhythms-chart-selected-label {
+  cursor: grabbing;
+}
+
+/* Текст не мешает захвату плашки */
+.biorhythms-chart-selected-text {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Отключаем браузерные жесты во время перетаскивания графика */
+.biorhythms-chart-svg {
+  touch-action: pan-y;
+}
+
+.biorhythms-chart-svg.is-dragging {
+  touch-action: none;
+  user-select: none;
+}
+
+.biorhythms-chart-svg {
+  overflow: visible;
+}
+
+/* Опускаем область графика, включая шкалу процентов */
+.biorhythms-chart-grid,
+.biorhythms-chart-y-labels,
+.biorhythms-chart-line,
+.biorhythms-chart-selected-day {
+  transform: translateY(30px);
+}
+
+/* =========================
+   ДНЕВНОЙ РЕЖИМ
+========================= */
+
+.biorhythms-day-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  margin-top: 54px;
+  padding: 0 10px;
+
+  background: #f5f7f9;
+  border-radius: 30px;
+
+  overflow: hidden;
+}
+
+/* Карточка */
+
+.biorhythms-day-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 132px;
+  padding: 24px 20px 20px;
+
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* Разделение карточек */
+
+.biorhythms-day-card + .biorhythms-day-card {
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+/* Верхняя строка */
+
+.biorhythms-day-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Название ритма */
+
+.biorhythms-day-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+
+  color: #667085;
+  text-transform: uppercase;
+}
+
+/* Цветная точка */
+
+.biorhythms-day-card-dot {
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+}
+
+/* Физический */
+
+.biorhythms-day-card--physical
+.biorhythms-day-card-dot {
+  background: #087f83;
+}
+
+/* Эмоциональный */
+
+.biorhythms-day-card--emotional
+.biorhythms-day-card-dot {
+  background: #d96d91;
+}
+
+/* Интеллектуальный */
+
+.biorhythms-day-card--intellectual
+.biorhythms-day-card-dot {
+  background: #5644d8;
+}
+
+/* Процент */
+
+.biorhythms-day-card-value {
+  flex-shrink: 0;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.04em;
+}
+
+/* Цвет процентов */
+
+.biorhythms-day-card--physical
+.biorhythms-day-card-value {
+  color: #087f83;
+}
+
+.biorhythms-day-card--emotional
+.biorhythms-day-card-value {
+  color: #d96d91;
+}
+
+.biorhythms-day-card--intellectual
+.biorhythms-day-card-value {
+  color: #5644d8;
+}
+
+/* Уровень ритма */
+
+.biorhythms-day-card-level {
+  margin: 24px 0 0;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+
+  color: #667085;
+}
+
+/* Шкала */
+
+.biorhythms-day-card-progress {
+  position: relative;
+
+  width: 100%;
+  height: 5px;
+
+  margin-top: 18px;
+
+  background: #e5e9ed;
+  border-radius: 10px;
+}
+
+/* Активная часть шкалы */
+
+.biorhythms-day-card-progress-fill {
+  position: absolute;
+  top: 0;
+
+  height: 100%;
+  border-radius: 10px;
+}
+
+/* Цвет шкалы */
+
+.biorhythms-day-card--physical
+.biorhythms-day-card-progress-fill {
+  background: #087f83;
+}
+
+.biorhythms-day-card--emotional
+.biorhythms-day-card-progress-fill {
+  background: #d96d91;
+}
+
+.biorhythms-day-card--intellectual
+.biorhythms-day-card-progress-fill {
+  background: #5644d8;
+}
+
+/* Маленькие экраны */
+
+@media (max-width: 390px) {
+  .biorhythms-day-cards {
+    margin-top: 42px;
+    border-radius: 26px;
+  }
+
+  .biorhythms-day-card {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .biorhythms-day-card-value {
+    font-size: 27px;
+  }
+
+  .biorhythms-day-card-title {
+    font-size: 11px;
+  }
 }
