@@ -7,7 +7,7 @@ function formatDate(value) {
   return `${day}.${month}.${year}`
 }
 
-function ProfilePage({ profile, settings, onProfileChange, onOpenHome, onOpenSettings }) {
+function ProfilePage({ profile, settings, onProfileChange, onOpenSettings }) {
   const [editingField, setEditingField] = useState(null)
   const [draftValue, setDraftValue] = useState('')
   const notificationsEnabled = Boolean(settings?.notificationsEnabled)

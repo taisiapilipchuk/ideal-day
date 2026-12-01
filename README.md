@@ -1,16 +1,59 @@
-# React + Vite
+# Ideal Day — Идеальный день
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Ideal Day — веб-приложение для планирования дня, управления задачами и просмотра расчётных биоритмов. Интерфейс поддерживает установку в формате PWA и базовую работу без подключения к сети после предварительного кэширования ресурсов.
 
-Currently, two official plugins are available:
+## Возможности
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Главная:** сводный дашборд, график биоритмов, статистика задач и краткое расписание.
+- **Биоритмы:** дневной, недельный и месячный прогноз физических, эмоциональных и интеллектуальных циклов. Расчёты являются математической моделью и не являются медицинским прогнозом.
+- **Задачи:** создание, редактирование, удаление, выбор категории, приоритета, длительности, даты и времени.
+- **Расписание:** хронологический план дня, ручная корректировка и закрепление времени, автоматическое размещение гибких задач и обнаружение пересечений.
+- **Профиль и настройки:** локальное хранение профиля, предпочтений интерфейса и времени напоминаний.
+- **Уведомления:** запрос разрешения браузера и тестовое системное уведомление. Ежедневные напоминания проверяются, пока приложение открыто.
+- **PWA и офлайн:** манифест, иконки приложения, Service Worker и кэширование оболочки и ресурсов.
 
-## React Compiler
+## Требования
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js, совместимый с установленной версией Vite (для Vite 8 требуется Node.js 20.19+ или 22.12+).
+- npm.
 
-## Expanding the ESLint configuration
+## Запуск в режиме разработки
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+## Production-сборка и локальный просмотр
+
+```bash
+npm run build
+npm run preview
+```
+
+Команда `build` создаёт production-файлы в каталоге `dist`. Команда `preview` запускает локальный сервер для просмотра именно этой сборки. После изменений исходников необходимо повторно выполнить `npm run build`, прежде чем запускать `npm run preview`.
+
+## Проверка PWA и офлайн-режима
+
+1. Соберите проект и откройте его через `npm run preview` или по HTTPS на опубликованном домене.
+2. Дождитесь регистрации Service Worker (Application → Service Workers в DevTools).
+3. Откройте основные страницы приложения при подключённой сети.
+4. В настройках нажмите **«Подготовить офлайн-доступ»** и дождитесь сообщения о количестве сохранённых ресурсов.
+5. В DevTools → Network включите **Offline** и обновите страницу. Проверьте главную, задачи, расписание, биоритмы и настройки.
+
+Service Worker и установка PWA проверяются в production-сборке; в режиме разработки регистрация Service Worker отключена.
+
+## Хранение данных и ограничения
+
+Профиль, задачи и настройки сохраняются в `localStorage` текущего браузера. Синхронизация между устройствами и облачное резервное копирование не реализованы. Ежедневное напоминание срабатывает, пока приложение открыто; для уведомлений при закрытом приложении требуется серверная Push-инфраструктура.
+
+## Финальная проверка перед демонстрацией
+
+- [ ] `npm run lint` завершается без ошибок.
+- [ ] `npm run build` завершается успешно.
+- [ ] Все шесть пунктов нижней навигации доступны на основных страницах.
+- [ ] Создание и изменение задач отражаются в расписании.
+- [ ] Настройки сохраняются после обновления страницы.
+- [ ] Тестовое уведомление отображается в операционной системе.
+- [ ] PWA устанавливается и открывается в отдельном окне.
+- [ ] После подготовки кэша основные страницы доступны в режиме Offline.

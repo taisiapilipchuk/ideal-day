@@ -42,9 +42,5 @@
 .settings-storage-note { margin-top:15px; padding:15px 18px; border-radius:13px; background:#f0efff; color:#4e4a6c; }
 .settings-storage-note strong { font-size:11px; }
 .settings-storage-note p { margin:5px 0 0; color:#77728f; font-size:10px; line-height:1.5; }
-.settings-navigation { position:fixed; z-index:5; right:0; bottom:0; left:0; display:flex; justify-content:center; gap:clamp(14px,6vw,70px); padding:10px 16px max(10px,env(safe-area-inset-bottom)); border-top:1px solid #e9edf2; background:#ffffffed; backdrop-filter:blur(12px); }
-.settings-navigation button { display:flex; min-width:72px; flex-direction:column; align-items:center; gap:3px; border:0; background:transparent; color:#8b96aa; font-size:10px; cursor:pointer; }
-.settings-navigation button span { font-size:21px; line-height:1.2; }
-.settings-navigation button:hover { color:#6046ed; }
 @media(max-width:720px) { .settings-page { padding:24px 14px 100px; } .settings-grid { grid-template-columns:1fr; } .settings-card { padding:18px; } }
-@media(max-width:420px) { .settings-header { align-items:flex-start; flex-direction:column; } .settings-navigation { gap:12px; justify-content:space-around; } .settings-navigation button { min-width:58px; } }
+@media(max-width:420px) { .settings-header { align-items:flex-start; flex-direction:column; } }

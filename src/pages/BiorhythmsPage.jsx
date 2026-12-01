@@ -67,7 +67,7 @@ function findCriticalDays(start, end, birthDate) {
   return found
 }
 
-function BiorhythmsPage({ profile, onOpenHome, onOpenProfile, onOpenSettings }) {
+function BiorhythmsPage({ profile, onOpenProfile }) {
   const [period, setPeriod] = useState('week')
   const [anchor, setAnchor] = useState(() => new Date())
   const [selectedCycle, setSelectedCycle] = useState('all')
@@ -75,7 +75,12 @@ function BiorhythmsPage({ profile, onOpenHome, onOpenProfile, onOpenSettings }) 
   const [start, end] = getRange(anchor, period)
   const count = period === 'day' ? 1 : Math.round((end - start) / 86400000) + 1
   const currentValues = CYCLES.map((cycle) => ({ ...cycle, value: valueFor(anchor, cycle.period, profile.birthDate) }))
-  const criticalDays = useMemo(() => findCriticalDays(start, end, profile.birthDate), [start.getTime(), end.getTime(), profile.birthDate])
+  const startTime = start.getTime()
+  const endTime = end.getTime()
+  const criticalDays = useMemo(
+    () => findCriticalDays(new Date(startTime), new Date(endTime), profile.birthDate),
+    [startTime, endTime, profile.birthDate],
+  )
   const rangeText = period === 'day'
     ? dateLabel(anchor, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     : period === 'week'

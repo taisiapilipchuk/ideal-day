@@ -8,7 +8,7 @@ import {
   todayISO,
 } from '../utils/schedule'
 
-function SchedulePage({ tasks, onTasksChange, onOpenHome, onOpenTasks, onOpenBiorhythms, onOpenProfile }) {
+function SchedulePage({ tasks, onTasksChange, onOpenTasks }) {
   const [date, setDate] = useState(todayISO())
   const normalized = useMemo(() => normalizeTasks(tasks), [tasks])
   const dayTasks = normalized

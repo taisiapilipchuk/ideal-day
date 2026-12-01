@@ -19,7 +19,7 @@ function dateText(date) {
   return new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
 }
 
-function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhythms, onOpenTasks, onOpenSchedule, onOpenSettings }) {
+function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhythms, onOpenTasks, onOpenSchedule }) {
   const [expandedId, setExpandedId] = useState(null)
   const today = new Date()
   const todayKey = todayISO()
@@ -39,20 +39,21 @@ function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhyth
     }
   }, [todayTasks])
 
-  const recommendation = useMemo(() => {
-    const best = [...rhythms].sort((a, b) => b.value - a.value)[0]
-    return `Сейчас наибольшее расчётное значение у физического, эмоционального или интеллектуального цикла: ${best.name.toLowerCase()} (${best.value > 0 ? '+' : ''}${best.value}%). Используй подсказку как ориентир, учитывая самочувствие и реальные планы.`
-  }, [rhythms])
+  const bestRhythm = [...rhythms].sort((a, b) => b.value - a.value)[0]
+  const recommendation = `Сейчас наибольшее расчётное значение у физического, эмоционального или интеллектуального цикла: ${bestRhythm.name.toLowerCase()} (${bestRhythm.value > 0 ? '+' : ''}${bestRhythm.value}%). Используй подсказку как ориентир, учитывая самочувствие и реальные планы.`
 
-  const chartLines = useMemo(() => CYCLES.map((cycle) => {
-    const points = Array.from({ length: 15 }, (_, index) => {
-      const date = new Date(today)
-      date.setDate(today.getDate() + index - 7)
-      const value = rhythmValue(profile.birthDate, date, cycle.period)
-      return `${10 + index * 42.8},${75 - value * 0.31}`
-    }).join(' ')
-    return { ...cycle, points }
-  }), [profile.birthDate])
+  const chartLines = useMemo(() => {
+    const chartAnchor = new Date(`${todayKey}T00:00:00`)
+    return CYCLES.map((cycle) => {
+      const points = Array.from({ length: 15 }, (_, index) => {
+        const date = new Date(chartAnchor)
+        date.setDate(chartAnchor.getDate() + index - 7)
+        const value = rhythmValue(profile.birthDate, date, cycle.period)
+        return `${10 + index * 42.8},${75 - value * 0.31}`
+      }).join(' ')
+      return { ...cycle, points }
+    })
+  }, [profile.birthDate, todayKey])
 
   function openCreate() {
     onOpenTasks()
@@ -74,10 +75,11 @@ function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhyth
     }
   }
 
-  const nextCritical = useMemo(() => {
+  const nextCritical = (() => {
+    const baseDate = new Date(`${todayKey}T00:00:00`)
     for (let offset = 0; offset <= 35; offset += 1) {
-      const date = new Date(today)
-      date.setDate(today.getDate() + offset)
+      const date = new Date(baseDate)
+      date.setDate(baseDate.getDate() + offset)
       const crossed = CYCLES.filter((cycle) => {
         const current = rhythmValue(profile.birthDate, date, cycle.period)
         const tomorrow = new Date(date)
@@ -88,7 +90,7 @@ function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhyth
       if (crossed.length) return { date, crossed }
     }
     return null
-  }, [profile.birthDate])
+  })()
 
   return (
     <main className="home-page">

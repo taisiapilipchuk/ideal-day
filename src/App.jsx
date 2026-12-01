@@ -166,7 +166,6 @@ function App() {
           onOpenBiorhythms={() => setPage('biorhythms')}
           onOpenTasks={() => setPage('tasks')}
           onOpenSchedule={() => setPage('schedule')}
-          onOpenSettings={() => setPage('settings')}
         />
       )}
 
@@ -175,7 +174,6 @@ function App() {
           profile={profile}
           settings={settings}
           onProfileChange={setProfile}
-          onOpenHome={() => setPage('home')}
           onOpenSettings={() => setPage('settings')}
         />
       )}
@@ -183,9 +181,7 @@ function App() {
       {page === 'biorhythms' && (
         <BiorhythmsPage
           profile={profile}
-          onOpenHome={() => setPage('home')}
           onOpenProfile={() => setPage('profile')}
-          onOpenSettings={() => setPage('settings')}
         />
       )}
 
@@ -193,10 +189,7 @@ function App() {
         <TasksPage
           tasks={tasks}
           onTasksChange={setTasks}
-          onOpenHome={() => setPage('home')}
           onOpenSchedule={() => setPage('schedule')}
-          onOpenBiorhythms={() => setPage('biorhythms')}
-          onOpenProfile={() => setPage('profile')}
         />
       )}
 
@@ -204,10 +197,7 @@ function App() {
         <SchedulePage
           tasks={tasks}
           onTasksChange={setTasks}
-          onOpenHome={() => setPage('home')}
           onOpenTasks={() => setPage('tasks')}
-          onOpenBiorhythms={() => setPage('biorhythms')}
-          onOpenProfile={() => setPage('profile')}
         />
       )}
 
@@ -217,10 +207,6 @@ function App() {
           installPrompt={installPrompt}
           onInstallPromptClear={() => setInstallPrompt(null)}
           onSettingsChange={setSettings}
-          onOpenHome={() => setPage('home')}
-          onOpenTasks={() => setPage('tasks')}
-          onOpenSchedule={() => setPage('schedule')}
-          onOpenProfile={() => setPage('profile')}
         />
       )}
 

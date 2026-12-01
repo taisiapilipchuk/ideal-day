@@ -27,10 +27,6 @@ function SettingsPage({
   installPrompt,
   onInstallPromptClear,
   onSettingsChange,
-  onOpenHome,
-  onOpenTasks,
-  onOpenSchedule,
-  onOpenProfile,
 }) {
   const [permission, setPermission] = useState(
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,

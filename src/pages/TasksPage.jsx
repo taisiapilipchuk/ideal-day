@@ -17,7 +17,7 @@ const EMPTY_DRAFT = {
 const CATEGORIES = ['Интеллект', 'Физика', 'Творчество', 'Коммуникация', 'Рутина', 'Отдых']
 const PRIORITIES = ['Низкий', 'Средний', 'Высокий']
 
-function TasksPage({ tasks, onTasksChange, onOpenHome, onOpenSchedule, onOpenBiorhythms, onOpenProfile }) {
+function TasksPage({ tasks, onTasksChange, onOpenSchedule }) {
   const [filter, setFilter] = useState('all')
   const [date, setDate] = useState(todayISO())
   const [modalOpen, setModalOpen] = useState(false)
