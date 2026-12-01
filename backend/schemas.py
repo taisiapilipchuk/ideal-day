@@ -1,6 +1,13 @@
-from pydantic import BaseModel, Field, EmailStr, model_validator
 from datetime import date, time, datetime
 from typing import Literal
+
+from pydantic import (
+    BaseModel,
+    Field,
+    EmailStr,
+    model_validator,
+    field_validator,
+)
 
 # ---------- Пользователи ----------
 
@@ -25,9 +32,23 @@ TaskType = Literal[
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=30)
     email: EmailStr
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=128)
     birth_date: date
-    chronotype: Chronotype = "pigeon"
+    chronotype: Chronotype
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def clean_username(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+        return value
+
+    @field_validator("birth_date")
+    @classmethod
+    def validate_birth_date(cls, value):
+        if value > date.today():
+            raise ValueError("Дата рождения не может быть в будущем")
+        return value
 
 
 class UserResponse(BaseModel):
@@ -116,7 +137,11 @@ class UserSettingsUpdate(BaseModel):
     notifications_enabled: bool | None = None
     task_reminders_enabled: bool | None = None
     recommendation_notifications_enabled: bool | None = None
-    reminder_minutes_before: int | None = Field(default=None, ge=1, le=1440)
+    reminder_minutes_before: int | None = Field(
+        default=None,
+        ge=1,
+        le=1440,
+    )
 
 
 class UserSettingsResponse(BaseModel):

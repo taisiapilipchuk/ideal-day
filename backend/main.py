@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query, Path
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from database import SessionLocal
+from database import SessionLocal, engine
+from models import Base, User, Task, Notification
 from schemas import (
     UserCreate,
     UserResponse,
@@ -18,17 +19,31 @@ from schemas import (
 )
 import crud
 from auth import create_access_token, get_current_user
-from models import User, Task, Notification
 from biorhythm import calculate_biorhythm
 from recommendations import generate_recommendations
 from scheduler import create_schedule
-from models import Base
-from database import engine
+
+# ---------- Модели ответов API ----------
 
 
 class DeleteTaskResponse(BaseModel):
     message: str
 
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class HealthResponse(BaseModel):
+    status: str
+
+
+class HomeResponse(BaseModel):
+    message: str
+
+
+# ---------- Инициализация ----------
 
 Base.metadata.create_all(bind=engine)
 
@@ -45,10 +60,10 @@ app = FastAPI(
     - Автоматическое составление расписания.
     - Управление настройками пользователя.
     - Получение уведомлений и напоминаний.
-    
+
     Для защищённых запросов необходимо использовать Bearer Token.
     """,
-    version="1.0.0",
+    version="1.1.0",
     openapi_tags=[
         {"name": "Общее", "description": "Проверка состояния API."},
         {
@@ -80,6 +95,9 @@ app = FastAPI(
 )
 
 
+# ---------- Подключение к базе данных ----------
+
+
 def get_db():
     db = SessionLocal()
     try:
@@ -91,12 +109,22 @@ def get_db():
 # ---------- Общее ----------
 
 
-@app.get("/", tags=["Общее"], summary="Главная страница")
+@app.get(
+    "/",
+    response_model=HomeResponse,
+    tags=["Общее"],
+    summary="Главная страница",
+)
 def home():
     return {"message": "Ideal Day backend is working!"}
 
 
-@app.get("/api/health", tags=["Общее"], summary="Проверка состояния API")
+@app.get(
+    "/api/health",
+    response_model=HealthResponse,
+    tags=["Общее"],
+    summary="Проверка состояния API",
+)
 def health_check():
     return {"status": "ok"}
 
@@ -117,14 +145,23 @@ def get_current_user_info(
     user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден",
+        )
 
     return user
 
 
-@app.get("/api/search", tags=["Пользователи"], summary="Поиск пользователей")
-def search_users(name: str):
-    return {"search_name": name}
+@app.get(
+    "/api/search",
+    tags=["Пользователи"],
+    summary="Поиск пользователей",
+)
+def search_users(
+    name: str = Query(min_length=1, max_length=100),
+):
+    return {"search_name": name.strip()}
 
 
 @app.post(
@@ -134,32 +171,62 @@ def search_users(name: str):
     tags=["Пользователи"],
     summary="Регистрация пользователя",
 )
-def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
+def register_user(
+    user_data: UserCreate,
+    db: Session = Depends(get_db),
+):
     if crud.get_user_by_email(db, user_data.email):
-        raise HTTPException(status_code=400, detail="Email уже занят")
+        raise HTTPException(
+            status_code=400,
+            detail="Email уже занят",
+        )
 
     if crud.get_user_by_username(db, user_data.username):
-        raise HTTPException(status_code=400, detail="Имя пользователя уже занято")
+        raise HTTPException(
+            status_code=400,
+            detail="Имя пользователя уже занято",
+        )
 
     return crud.create_user(db, user_data)
 
 
-@app.post("/api/login", tags=["Пользователи"], summary="Авторизация пользователя")
-def login_user(user_data: UserLogin, db: Session = Depends(get_db)):
+@app.post(
+    "/api/login",
+    response_model=TokenResponse,
+    tags=["Пользователи"],
+    summary="Авторизация пользователя",
+)
+def login_user(
+    user_data: UserLogin,
+    db: Session = Depends(get_db),
+):
     user = crud.get_user_by_email(db, user_data.email)
 
-    if not user or not crud.verify_password(user_data.password, user.hashed_password):
-        raise HTTPException(status_code=401, detail="Неверный email или пароль")
+    if not user or not crud.verify_password(
+        user_data.password,
+        user.hashed_password,
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Неверный email или пароль",
+        )
 
     access_token = create_access_token({"sub": str(user.id)})
 
-    return {"access_token": access_token, "token_type": "bearer"}
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+    }
 
 
 # ---------- Биоритмы ----------
 
 
-@app.get("/api/biorhythm", tags=["Биоритмы"], summary="Получение биоритмов")
+@app.get(
+    "/api/biorhythm",
+    tags=["Биоритмы"],
+    summary="Получение биоритмов",
+)
 def get_biorhythm(
     target_date: date | None = None,
     user_id: int = Depends(get_current_user),
@@ -171,7 +238,10 @@ def get_biorhythm(
     user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден",
+        )
 
     if not user.birth_date:
         raise HTTPException(
@@ -181,7 +251,11 @@ def get_biorhythm(
 
     values = calculate_biorhythm(user.birth_date, target_date)
 
-    result = crud.get_biorhythm_cache(db, user_id, target_date)
+    result = crud.get_biorhythm_cache(
+        db,
+        user_id,
+        target_date,
+    )
 
     if result is None:
         result = crud.save_biorhythm_cache(
@@ -221,7 +295,10 @@ def get_recommendations(
     user = db.query(User).filter(User.id == user_id).first()
 
     if not user:
-        raise HTTPException(status_code=404, detail="Пользователь не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Пользователь не найден",
+        )
 
     if not user.birth_date:
         raise HTTPException(
@@ -231,7 +308,11 @@ def get_recommendations(
 
     values = calculate_biorhythm(user.birth_date, target_date)
 
-    biorhythm = crud.get_biorhythm_cache(db, user_id, target_date)
+    biorhythm = crud.get_biorhythm_cache(
+        db,
+        user_id,
+        target_date,
+    )
 
     if biorhythm is None:
         biorhythm = crud.save_biorhythm_cache(
@@ -306,7 +387,10 @@ def get_task_schedule(
     tasks = crud.get_tasks_by_date(db, user_id, target_date)
     schedule = create_schedule(tasks)
 
-    return {"date": target_date, "schedule": schedule}
+    return {
+        "date": target_date,
+        "schedule": schedule,
+    }
 
 
 @app.get(
@@ -316,14 +400,17 @@ def get_task_schedule(
     summary="Получение задачи",
 )
 def get_task(
-    task_id: int,
+    task_id: int = Path(gt=0),
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     task = crud.get_task(db, user_id, task_id)
 
     if not task:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
+        raise HTTPException(
+            status_code=404,
+            detail="Задача не найдена",
+        )
 
     return task
 
@@ -335,15 +422,18 @@ def get_task(
     summary="Обновление задачи",
 )
 def update_task(
-    task_id: int,
-    task_data: TaskUpdate,
+    task_id: int = Path(gt=0),
+    task_data: TaskUpdate = ...,
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     task = crud.get_task(db, user_id, task_id)
 
     if not task:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
+        raise HTTPException(
+            status_code=404,
+            detail="Задача не найдена",
+        )
 
     return crud.update_task(db, task, task_data)
 
@@ -355,14 +445,17 @@ def update_task(
     summary="Удаление задачи",
 )
 def delete_task(
-    task_id: int,
+    task_id: int = Path(gt=0),
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     task = crud.get_task(db, user_id, task_id)
 
     if not task:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
+        raise HTTPException(
+            status_code=404,
+            detail="Задача не найдена",
+        )
 
     crud.delete_task(db, task)
 
@@ -396,7 +489,11 @@ def update_settings(
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return crud.update_user_settings(db, user_id, settings_data)
+    return crud.update_user_settings(
+        db,
+        user_id,
+        settings_data,
+    )
 
 
 # ---------- Уведомления ----------
@@ -422,14 +519,21 @@ def get_notifications(
     summary="Отметить уведомление прочитанным",
 )
 def read_notification(
-    notification_id: int,
+    notification_id: int = Path(gt=0),
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    notification = crud.get_notification(db, user_id, notification_id)
+    notification = crud.get_notification(
+        db,
+        user_id,
+        notification_id,
+    )
 
     if not notification:
-        raise HTTPException(status_code=404, detail="Уведомление не найдено")
+        raise HTTPException(
+            status_code=404,
+            detail="Уведомление не найдено",
+        )
 
     return crud.mark_notification_read(db, notification)
 
@@ -445,7 +549,9 @@ def read_all_notifications(
 ):
     crud.mark_all_notifications_read(db, user_id)
 
-    return {"message": "Все уведомления отмечены прочитанными"}
+    return {
+        "message": "Все уведомления отмечены прочитанными",
+    }
 
 
 # ---------- Проверка напоминаний ----------
@@ -476,7 +582,7 @@ def check_task_reminders(
         .filter(
             Task.user_id == user_id,
             Task.due_date == now.date(),
-            Task.is_completed == False,
+            Task.is_completed.is_(False),
             Task.start_time.isnot(None),
         )
         .all()
@@ -485,7 +591,10 @@ def check_task_reminders(
     created_count = 0
 
     for task in tasks:
-        task_start = datetime.combine(now.date(), task.start_time)
+        task_start = datetime.combine(
+            now.date(),
+            task.start_time,
+        )
 
         if now <= task_start <= reminder_limit:
             existing_notification = (
