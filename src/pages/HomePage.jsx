@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { adaptDaySchedule, todayISO } from '../utils/schedule'
+import StatePanel from '../components/StatePanel'
 import './HomePage.css'
 
 const CYCLES = [
@@ -161,7 +162,15 @@ function HomePage({ profile, tasks, onTasksChange, onOpenProfile, onOpenBiorhyth
                 </div>
               </div>
               <div className="home-task-list">
-                {todayTasks.length === 0 && <p className="home-empty">Задач пока нет. Добавь первую задачу.</p>}
+                {todayTasks.length === 0 && (
+                  <StatePanel
+                    variant="empty"
+                    title="На сегодня задач пока нет"
+                    description="Добавь первую задачу, чтобы заполнить расписание."
+                    actionLabel="Перейти к задачам"
+                    onAction={onOpenTasks}
+                  />
+                )}
                 {todayTasks.map((task) => (
                   <article className={`home-task status-${task.status}`} key={task.id}>
                     <button className="home-task-summary" onClick={() => setExpandedId(expandedId === task.id ? null : task.id)}>

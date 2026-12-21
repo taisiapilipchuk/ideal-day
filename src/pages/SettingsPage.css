@@ -44,3 +44,72 @@
 .settings-storage-note p { margin:5px 0 0; color:#77728f; font-size:10px; line-height:1.5; }
 @media(max-width:720px) { .settings-page { padding:24px 14px 100px; } .settings-grid { grid-template-columns:1fr; } .settings-card { padding:18px; } }
 @media(max-width:420px) { .settings-header { align-items:flex-start; flex-direction:column; } }
+
+
+/* Iteration 3: explicit disabled/loading/focus states. */
+.settings-switch:disabled,
+.settings-primary-button:disabled,
+.settings-secondary-button:disabled {
+  opacity: .58;
+  cursor: progress;
+}
+
+.settings-switch:focus-visible,
+.settings-primary-button:focus-visible,
+.settings-secondary-button:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 3px;
+}
+
+.settings-notice[role="alert"] {
+  box-shadow: 0 0 0 2px #c6536810;
+}
+
+@media (max-width: 360px) {
+  .settings-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .settings-card {
+    padding: 15px;
+  }
+
+  .settings-time-field {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .settings-time-field input {
+    width: 100%;
+  }
+
+  .settings-primary-button,
+  .settings-secondary-button {
+    width: 100%;
+  }
+}
+
+
+.settings-status-row strong.is-checking::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 2px solid #e8e5ff;
+  border-top-color: #6046ed;
+  border-radius: 50%;
+  animation: settings-status-spin .8s linear infinite;
+}
+
+@keyframes settings-status-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-status-row strong.is-checking::before {
+    animation-duration: 1.8s;
+  }
+}

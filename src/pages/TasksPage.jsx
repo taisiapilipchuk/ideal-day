@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import './TasksPage.css'
 import { adaptDaySchedule, normalizeTasks, todayISO } from '../utils/schedule'
+import StatePanel from '../components/StatePanel'
 
 const EMPTY_DRAFT = {
   title: '',
@@ -164,7 +165,7 @@ function TasksPage({ tasks, onTasksChange, onOpenSchedule }) {
           <article><span>Выполнено</span><strong>{counts.completed}</strong></article>
         </section>
 
-        <section className="tasks-list-panel">
+        <section className="tasks-list-panel" aria-busy="false">
           <div className="tasks-list-heading">
             <div><p className="tasks-eyebrow">СПИСОК НА ДЕНЬ</p><h2>Мои задачи</h2></div>
             <span>{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(new Date(`${date}T00:00:00`))}</span>
@@ -178,12 +179,15 @@ function TasksPage({ tasks, onTasksChange, onOpenSchedule }) {
 
           <div className="tasks-list">
             {filteredTasks.length === 0 && (
-              <div className="tasks-empty">
-                <span>✓</span>
-                <strong>Задач пока нет</strong>
-                <p>Добавь задачу, чтобы составить расписание.</p>
-                <button onClick={openNewTask}>Добавить задачу</button>
-              </div>
+              <StatePanel
+                variant="empty"
+                title={dayTasks.length === 0 ? 'На эту дату задач пока нет' : 'В этом фильтре задач нет'}
+                description={dayTasks.length === 0
+                  ? 'Добавь первую задачу, чтобы составить план дня.'
+                  : 'Попробуй выбрать другой фильтр или посмотреть все задачи.'}
+                actionLabel={dayTasks.length === 0 ? 'Добавить задачу' : 'Показать все задачи'}
+                onAction={dayTasks.length === 0 ? openNewTask : () => setFilter('all')}
+              />
             )}
 
             {filteredTasks.map((task) => (
@@ -218,10 +222,16 @@ function TasksPage({ tasks, onTasksChange, onOpenSchedule }) {
       </div>
 
       {modalOpen && (
-        <div className="task-form-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) cancelForm() }}>
-          <form className="task-form-card" onSubmit={saveTask}>
+        <div
+          className="task-form-overlay"
+          role="presentation"
+          tabIndex={-1}
+          onKeyDown={(event) => { if (event.key === 'Escape') cancelForm() }}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) cancelForm() }}
+        >
+          <form className="task-form-card" onSubmit={saveTask} role="dialog" aria-modal="true" aria-labelledby="task-form-title">
             <div className="task-form-heading">
-              <div><p className="tasks-eyebrow">КАРТОЧКА ЗАДАЧИ</p><h2>{editingId === null ? 'Новая задача' : 'Редактирование задачи'}</h2></div>
+              <div><p className="tasks-eyebrow">КАРТОЧКА ЗАДАЧИ</p><h2 id="task-form-title">{editingId === null ? 'Новая задача' : 'Редактирование задачи'}</h2></div>
               <button type="button" onClick={cancelForm} aria-label="Закрыть">×</button>
             </div>
 
@@ -242,7 +252,7 @@ function TasksPage({ tasks, onTasksChange, onOpenSchedule }) {
               <span><strong>Закрепить время</strong><small>Задача не будет автоматически перемещаться при перестроении расписания.</small></span>
             </label>
 
-            {formError && <p className="task-form-error">{formError}</p>}
+            {formError && <p className="task-form-error" role="alert" aria-live="assertive">{formError}</p>}
             <div className="task-form-actions">
               <button type="button" className="secondary" onClick={cancelForm}>Отмена</button>
               <button type="submit" className="primary">{editingId === null ? 'Создать задачу' : 'Сохранить изменения'}</button>

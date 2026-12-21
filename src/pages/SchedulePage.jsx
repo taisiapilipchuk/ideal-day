@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import './SchedulePage.css'
+import StatePanel from '../components/StatePanel'
 import {
   adaptDaySchedule,
   getEndTime,
@@ -10,6 +11,7 @@ import {
 
 function SchedulePage({ tasks, onTasksChange, onOpenTasks }) {
   const [date, setDate] = useState(todayISO())
+  const [isRecalculating, startRecalculation] = useTransition()
   const normalized = useMemo(() => normalizeTasks(tasks), [tasks])
   const dayTasks = normalized
     .filter((task) => task.date === date && task.status !== 'cancelled')
@@ -55,7 +57,9 @@ function SchedulePage({ tasks, onTasksChange, onOpenTasks }) {
   }
 
   function recalculate() {
-    onTasksChange(adaptDaySchedule(normalized, date))
+    startRecalculation(() => {
+      onTasksChange(adaptDaySchedule(normalized, date))
+    })
   }
 
   function moveDate(days) {
@@ -93,25 +97,36 @@ function SchedulePage({ tasks, onTasksChange, onOpenTasks }) {
           <article><span>Без времени</span><strong className={unscheduledCount ? 'schedule-warning' : ''}>{unscheduledCount}</strong></article>
         </section>
 
-        <section className="schedule-timeline-panel">
+        <section className="schedule-timeline-panel" aria-busy={isRecalculating}>
           <div className="schedule-section-heading">
             <div><p className="schedule-eyebrow">ВРЕМЕННАЯ ШКАЛА</p><h2>План дня</h2></div>
-            <button onClick={recalculate}>↻ Пересчитать остаток дня</button>
+            <button type="button" onClick={recalculate} disabled={isRecalculating} aria-busy={isRecalculating}>
+              {isRecalculating ? 'Пересчитываем…' : '↻ Пересчитать остаток дня'}
+            </button>
           </div>
 
           {conflicts.size > 0 && (
-            <div className="schedule-alert">
+            <div className="schedule-alert" role="alert" aria-live="assertive">
               <strong>Обнаружены пересечения по времени.</strong>
               <span>Измени время одной из задач или сними закрепление, затем пересчитай расписание.</span>
             </div>
           )}
 
-          {dayTasks.length === 0 ? (
-            <div className="schedule-empty">
-              <strong>На этот день задач нет</strong>
-              <p>Добавь задачи, чтобы сформировать расписание.</p>
-              <button onClick={onOpenTasks}>Перейти к задачам</button>
+          {unscheduledCount > 0 && (
+            <div className="schedule-alert is-warning" role="status" aria-live="polite">
+              <strong>{unscheduledCount} {unscheduledCount === 1 ? 'задача не размещена' : 'задач не размещены'}.</strong>
+              <span>Для них не нашлось свободного временного интервала. Измени длительность или время и пересчитай план.</span>
             </div>
+          )}
+
+          {dayTasks.length === 0 ? (
+            <StatePanel
+              variant="empty"
+              title="На этот день задач нет"
+              description="Добавь задачи, чтобы сформировать расписание."
+              actionLabel="Перейти к задачам"
+              onAction={onOpenTasks}
+            />
           ) : (
             <div className="schedule-timeline">
               {dayTasks.map((task) => {

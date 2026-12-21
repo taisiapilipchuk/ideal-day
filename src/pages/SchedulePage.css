@@ -71,3 +71,83 @@
 
 .schedule-start-button { min-height:30px; padding:0 10px; border:1px solid #cbe9e0; border-radius:7px; background:#effaf6; color:#16856f; font-size:10px; cursor:pointer; }
 .schedule-running-label { color:#16856f; font-size:10px; font-weight:700; }
+
+
+/* Iteration 3: status feedback and responsive timeline polish. */
+.schedule-page,
+.schedule-content,
+.schedule-timeline-panel {
+  min-width: 0;
+}
+
+.schedule-section-heading > button:disabled {
+  opacity: .65;
+  cursor: progress;
+}
+
+.schedule-alert.is-warning {
+  border-color: #efdfb9;
+  background: #fffdf5;
+  color: #966c2f;
+}
+
+.schedule-alert.is-warning span {
+  color: #927d5a;
+}
+
+.schedule-event-card,
+.schedule-event-controls {
+  min-width: 0;
+}
+
+.schedule-event-controls button:focus-visible,
+.schedule-section-heading button:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .schedule-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .schedule-timeline-panel {
+    padding: 14px 11px;
+  }
+
+  .schedule-event {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .schedule-event-time {
+    padding-right: 7px;
+  }
+
+  .schedule-event-card {
+    padding: 10px;
+  }
+
+  .schedule-event-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .schedule-event-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .schedule-event-controls label {
+    justify-content: space-between;
+  }
+
+  .schedule-complete-button,
+  .schedule-start-button {
+    width: 100%;
+    margin-left: 0;
+  }
+}

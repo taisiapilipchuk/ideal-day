@@ -6,8 +6,16 @@ import App from './App.jsx'
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js', { scope: '/' })
-      .catch((error) => console.warn('Service Worker registration failed:', error))
-  })
+      .then((registration) => {
+        // Ask the browser to check for a newer worker without interrupting the app.
+        registration.update().catch((error) => {
+          console.warn('Service Worker update check failed:', error)
+        })
+      })
+      .catch((error) => {
+        console.error('Service Worker registration failed:', error)
+      })
+  }, { once: true })
 }
 
 createRoot(document.getElementById('root')).render(

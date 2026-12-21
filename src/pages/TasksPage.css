@@ -82,3 +82,71 @@
   .task-item-actions { grid-column:2; flex-direction:row; }
   .task-form-grid { grid-template-columns:1fr; }
 }
+
+
+/* Iteration 3: narrow-screen and validation refinements. */
+.tasks-page,
+.tasks-content,
+.tasks-list-panel {
+  min-width: 0;
+}
+
+.task-form-error {
+  padding: 10px 12px;
+  border: 1px solid #f0cdd4;
+  border-radius: 8px;
+  background: #fff7f8;
+  line-height: 1.45;
+}
+
+.task-item-actions button:focus-visible,
+.tasks-primary-button:focus-visible,
+.tasks-filters button:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .tasks-primary-button {
+    width: 100%;
+  }
+
+  .tasks-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-item-actions button {
+    min-height: 34px;
+    flex: 1 1 0;
+  }
+
+  .task-form-card {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 18px 15px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tasks-page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .tasks-list-panel {
+    padding: 12px;
+  }
+
+  .task-item {
+    padding: 12px 10px;
+  }
+
+  .task-item-details {
+    gap: 7px 10px;
+  }
+
+  .task-form-overlay {
+    padding: 8px;
+  }
+}

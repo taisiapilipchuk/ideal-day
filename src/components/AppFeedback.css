@@ -1,0 +1,188 @@
+/* Shared loading, error and empty states for the final UI iteration. */
+.app-loading-screen,
+.app-error-screen {
+  box-sizing: border-box;
+  min-height: min(62vh, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 22px 112px;
+  color: #7d8798;
+  text-align: center;
+}
+
+.app-loading-screen strong,
+.app-error-screen h1 {
+  margin: 0;
+  color: #30394a;
+  font-size: 18px;
+}
+
+.app-loading-screen > span:last-child,
+.app-error-screen > p:last-of-type {
+  max-width: 430px;
+  margin: 0;
+  color: #8792a5;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.app-feedback-eyebrow {
+  margin: 0;
+  color: #8994a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.app-feedback-spinner,
+.app-state-icon.is-spinning {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #e8e5ff;
+  border-top-color: #6046ed;
+  border-radius: 50%;
+  animation: app-feedback-spin .8s linear infinite;
+}
+
+.app-error-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff0f2;
+  color: #c65368;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.app-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.app-feedback-primary,
+.app-feedback-secondary {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-feedback-primary {
+  border: 1px solid #6046ed;
+  background: #6046ed;
+  color: #fff;
+}
+
+.app-feedback-secondary {
+  border: 1px solid #e2e6ed;
+  background: #fff;
+  color: #68758b;
+}
+
+.app-state-panel {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 185px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 28px 18px;
+  border: 1px dashed #e2e6ee;
+  border-radius: 13px;
+  background: #fafbfc;
+  color: #8993a5;
+  text-align: center;
+}
+
+.app-state-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f0efff;
+  color: #6046ed;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.app-state-panel > strong {
+  color: #465165;
+  font-size: 13px;
+}
+
+.app-state-panel > p {
+  max-width: 420px;
+  margin: 0;
+  color: #8993a5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.app-state-panel.is-error {
+  border-color: #f0cfd5;
+  background: #fffafb;
+}
+
+.app-state-panel.is-error .app-state-icon {
+  background: #fff0f2;
+  color: #c65368;
+}
+
+.app-storage-alert {
+  position: relative;
+  z-index: 4;
+  margin: 0 auto 78px;
+  width: min(100% - 32px, 880px);
+  padding: 12px 14px;
+  border: 1px solid #efcdd2;
+  border-radius: 10px;
+  background: #fff7f8;
+  color: #a64e5f;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@keyframes app-feedback-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .app-loading-screen,
+  .app-error-screen {
+    min-height: 55vh;
+    padding: 28px 16px 112px;
+  }
+
+  .app-state-panel {
+    min-height: 160px;
+    padding: 22px 14px;
+  }
+
+  .app-error-actions {
+    width: 100%;
+  }
+
+  .app-error-actions button {
+    flex: 1 1 130px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-feedback-spinner,
+  .app-state-icon.is-spinning {
+    animation-duration: 1.8s;
+  }
+}
