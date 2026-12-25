@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 from fastapi import FastAPI, Depends, HTTPException, Query, Path
 from pydantic import BaseModel
@@ -371,7 +371,13 @@ def create_task(
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return crud.create_task(db, user_id, task_data)
+    try:
+        return crud.create_task(db, user_id, task_data)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
 
 @app.get(
@@ -435,7 +441,13 @@ def update_task(
             detail="Задача не найдена",
         )
 
-    return crud.update_task(db, task, task_data)
+    try:
+        return crud.update_task(db, task, task_data)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error
 
 
 @app.delete(
@@ -588,7 +600,7 @@ def check_task_reminders(
         .all()
     )
 
-    created_count = 0
+    eligible_tasks = []
 
     for task in tasks:
         task_start = datetime.combine(
@@ -597,29 +609,52 @@ def check_task_reminders(
         )
 
         if now <= task_start <= reminder_limit:
-            existing_notification = (
-                db.query(Notification)
-                .filter(
-                    Notification.user_id == user_id,
-                    Notification.task_id == task.id,
-                    Notification.notification_type == "task_reminder",
-                )
-                .first()
-            )
+            eligible_tasks.append(task)
 
-            if existing_notification:
-                continue
+    if not eligible_tasks:
+        return {
+            "message": "Проверка напоминаний завершена",
+            "created": 0,
+        }
 
-            crud.create_notification(
-                db=db,
-                user_id=user_id,
-                task_id=task.id,
-                title="Напоминание о задаче",
-                message=f"Скоро начнётся задача: {task.title}",
-                notification_type="task_reminder",
-            )
+    task_ids = [task.id for task in eligible_tasks]
 
-            created_count += 1
+    day_start = datetime.combine(
+        now.date(),
+        time.min,
+    )
+
+    existing_notifications = (
+        db.query(Notification.task_id)
+        .filter(
+            Notification.user_id == user_id,
+            Notification.task_id.in_(task_ids),
+            Notification.notification_type == "task_reminder",
+            Notification.created_at >= day_start,
+        )
+        .all()
+    )
+
+    existing_task_ids = {
+        notification.task_id for notification in existing_notifications
+    }
+
+    created_count = 0
+
+    for task in eligible_tasks:
+        if task.id in existing_task_ids:
+            continue
+
+        crud.create_notification(
+            db=db,
+            user_id=user_id,
+            task_id=task.id,
+            title="Напоминание о задаче",
+            message=f"Скоро начнётся задача: {task.title}",
+            notification_type="task_reminder",
+        )
+
+        created_count += 1
 
     return {
         "message": "Проверка напоминаний завершена",

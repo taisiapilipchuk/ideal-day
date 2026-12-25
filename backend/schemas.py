@@ -1,4 +1,4 @@
-from datetime import date, time, datetime
+from datetime import date, time, datetime, timedelta
 from typing import Literal
 
 from pydantic import (
@@ -79,6 +79,32 @@ class TaskCreate(BaseModel):
     start_time: time | None = None
     end_time: time | None = None
     priority: int = Field(default=1, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def validate_task_times(self):
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.end_time <= self.start_time
+        ):
+            raise ValueError("Время окончания должно быть позже времени начала")
+
+        if self.start_time is not None:
+            calculated_end = self.end_time
+
+            if calculated_end is None:
+                start_datetime = datetime.combine(
+                    self.due_date,
+                    self.start_time,
+                )
+                calculated_end = (
+                    start_datetime + timedelta(minutes=self.duration)
+                ).time()
+
+            if self.deadline_time is not None and calculated_end > self.deadline_time:
+                raise ValueError("Время окончания задачи не может быть позже дедлайна")
+
+        return self
 
 
 class TaskUpdate(BaseModel):

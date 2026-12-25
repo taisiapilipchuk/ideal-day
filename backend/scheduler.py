@@ -9,7 +9,7 @@ def create_schedule(tasks):
     occupied = []
     flexible_tasks = []
 
-    # Разделяем задачи на фиксированные и свободные
+    # Разделяем задачи на фиксированные и гибкие.
     for task in tasks:
         if task.is_completed:
             continue
@@ -18,31 +18,51 @@ def create_schedule(tasks):
             flexible_tasks.append(task)
             continue
 
-        task_start = datetime.strptime(task.start_time.strftime("%H:%M"), "%H:%M")
+        task_start = datetime.strptime(
+            task.start_time.strftime("%H:%M"),
+            "%H:%M",
+        )
 
         if task.end_time is not None:
-            task_end = datetime.strptime(task.end_time.strftime("%H:%M"), "%H:%M")
+            task_end = datetime.strptime(
+                task.end_time.strftime("%H:%M"),
+                "%H:%M",
+            )
         else:
+            if task.duration <= 0:
+                continue
+
             task_end = task_start + timedelta(minutes=task.duration)
 
+        # Проверяем границы рабочего дня и длительность.
         if task_start < start_time or task_end > end_time or task_end <= task_start:
             continue
 
-        # Проверяем дедлайн фиксированной задачи
+        # Проверяем дедлайн фиксированной задачи.
         if task.deadline_time is not None:
-            deadline = datetime.strptime(task.deadline_time.strftime("%H:%M"), "%H:%M")
+            deadline = datetime.strptime(
+                task.deadline_time.strftime("%H:%M"),
+                "%H:%M",
+            )
 
             if task_end > deadline:
                 continue
 
         occupied.append((task_start, task_end, task))
 
-    # Сортируем фиксированные задачи
-    occupied.sort(key=lambda item: item[0])
+    # Сортируем фиксированные задачи.
+    occupied.sort(
+        key=lambda item: (
+            item[0],
+            item[1],
+            item[2].id or 0,
+        )
+    )
 
     valid_occupied = []
 
     for task_start, task_end, task in occupied:
+        # Не допускаем пересечения фиксированных задач.
         if valid_occupied and task_start < valid_occupied[-1][1]:
             continue
 
@@ -57,60 +77,92 @@ def create_schedule(tasks):
             }
         )
 
-    occupied = valid_occupied
+    # Один раз формируем список свободных промежутков.
+    free_slots = []
+    current_time = start_time
 
-    # Сортируем свободные задачи:
-    # сначала ближайший дедлайн, затем высокий приоритет
+    for busy_start, busy_end in valid_occupied:
+        if current_time < busy_start:
+            free_slots.append((current_time, busy_start))
+
+        current_time = max(current_time, busy_end)
+
+    if current_time < end_time:
+        free_slots.append((current_time, end_time))
+
+    # Сортируем гибкие задачи по дедлайну,
+    # приоритету и ID.
     def task_sort_key(task):
         if task.deadline_time is not None:
-            deadline = datetime.strptime(task.deadline_time.strftime("%H:%M"), "%H:%M")
+            deadline = datetime.strptime(
+                task.deadline_time.strftime("%H:%M"),
+                "%H:%M",
+            )
         else:
             deadline = end_time
 
-        return deadline, -task.priority
+        return (
+            deadline,
+            -task.priority,
+            task.id or 0,
+        )
 
     flexible_tasks.sort(key=task_sort_key)
 
-    # Распределяем свободные задачи
+    # Распределяем гибкие задачи по свободным промежуткам.
     for task in flexible_tasks:
         if task.duration <= 0:
             continue
 
-        current_time = start_time
-        task_end = current_time + timedelta(minutes=task.duration)
+        duration = timedelta(minutes=task.duration)
 
-        # Ищем первое свободное место
-        for busy_start, busy_end in sorted(occupied):
-            if task_end <= busy_start:
-                break
+        deadline = None
 
-            if current_time < busy_end:
-                current_time = busy_end
-                task_end = current_time + timedelta(minutes=task.duration)
-
-        # Проверяем конец рабочего дня
-        if task_end > end_time:
-            continue
-
-        # Проверяем дедлайн
         if task.deadline_time is not None:
-            deadline = datetime.strptime(task.deadline_time.strftime("%H:%M"), "%H:%M")
+            deadline = datetime.strptime(
+                task.deadline_time.strftime("%H:%M"),
+                "%H:%M",
+            )
 
-            if task_end > deadline:
+        # Ищем первый промежуток, в который помещается задача.
+        for index, (slot_start, slot_end) in enumerate(free_slots):
+            task_end = slot_start + duration
+
+            # Если промежуток слишком короткий,
+            # проверяем следующий.
+            if task_end > slot_end:
                 continue
 
-        schedule.append(
-            {
-                "task_id": task.id,
-                "title": task.title,
-                "start_time": current_time.strftime("%H:%M"),
-                "end_time": task_end.strftime("%H:%M"),
-            }
+            # Более поздние промежутки не помогут,
+            # если дедлайн уже не соблюдается.
+            if deadline is not None and task_end > deadline:
+                break
+
+            schedule.append(
+                {
+                    "task_id": task.id,
+                    "title": task.title,
+                    "start_time": slot_start.strftime("%H:%M"),
+                    "end_time": task_end.strftime("%H:%M"),
+                }
+            )
+
+            # Обновляем свободный промежуток без
+            # повторной сортировки всех интервалов.
+            if task_end == slot_end:
+                free_slots.pop(index)
+            else:
+                free_slots[index] = (task_end, slot_end)
+
+            break
+
+    # Итоговая сортировка расписания.
+    schedule.sort(
+        key=lambda item: (
+            item["start_time"],
+            item["end_time"],
+            item["task_id"] or 0,
         )
-
-        occupied.append((current_time, task_end))
-        occupied.sort()
-
-    schedule.sort(key=lambda item: item["start_time"])
+    )
 
     return schedule

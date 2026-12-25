@@ -1,5 +1,8 @@
-from datetime import date
+from datetime import date, datetime, timedelta
+
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from pwdlib import PasswordHash
 
 from models import (
     User,
@@ -8,10 +11,50 @@ from models import (
     UserSettings,
     Notification,
 )
-from pwdlib import PasswordHash
 from schemas import UserCreate, TaskCreate, TaskUpdate
 
 password_hash = PasswordHash.recommended()
+
+
+# ---------- Валидация задач ----------
+
+
+def validate_task_times(
+    start_time,
+    end_time,
+    deadline_time,
+    duration,
+):
+    if duration is None or duration <= 0:
+        raise ValueError("Продолжительность задачи должна быть больше нуля")
+
+    if end_time is not None and start_time is None:
+        raise ValueError("Нельзя указать время окончания без времени начала")
+
+    if start_time is None:
+        return
+
+    start_datetime = datetime.combine(date.today(), start_time)
+
+    if end_time is not None:
+        end_datetime = datetime.combine(date.today(), end_time)
+
+        if end_datetime <= start_datetime:
+            raise ValueError("Время окончания должно быть позже времени начала")
+    else:
+        end_datetime = start_datetime + timedelta(minutes=duration)
+
+    if end_datetime.date() != start_datetime.date():
+        raise ValueError("Задача не может завершаться на следующий день")
+
+    if deadline_time is not None:
+        deadline_datetime = datetime.combine(
+            date.today(),
+            deadline_time,
+        )
+
+        if end_datetime > deadline_datetime:
+            raise ValueError("Время окончания задачи не может быть позже дедлайна")
 
 
 # ---------- Пользователи ----------
@@ -56,7 +99,10 @@ def verify_password(plain_password: str, hashed_password: str):
 def get_tasks_by_date(db: Session, user_id: int, target_date: date):
     return (
         db.query(Task)
-        .filter(Task.user_id == user_id, Task.due_date == target_date)
+        .filter(
+            Task.user_id == user_id,
+            Task.due_date == target_date,
+        )
         .all()
     )
 
@@ -66,11 +112,27 @@ def get_all_tasks(db: Session, user_id: int):
 
 
 def get_task(db: Session, user_id: int, task_id: int):
-    return db.query(Task).filter(Task.id == task_id, Task.user_id == user_id).first()
+    return (
+        db.query(Task)
+        .filter(
+            Task.id == task_id,
+            Task.user_id == user_id,
+        )
+        .first()
+    )
 
 
 def create_task(db: Session, user_id: int, task_data: TaskCreate):
-    task = Task(user_id=user_id, **task_data.model_dump())
+    data = task_data.model_dump()
+
+    validate_task_times(
+        start_time=data["start_time"],
+        end_time=data["end_time"],
+        deadline_time=data["deadline_time"],
+        duration=data["duration"],
+    )
+
+    task = Task(user_id=user_id, **data)
 
     try:
         db.add(task)
@@ -83,8 +145,26 @@ def create_task(db: Session, user_id: int, task_data: TaskCreate):
 
 
 def update_task(db: Session, task: Task, task_data: TaskUpdate):
+    changes = task_data.model_dump(exclude_unset=True)
+
+    updated_values = {
+        "start_time": task.start_time,
+        "end_time": task.end_time,
+        "deadline_time": task.deadline_time,
+        "duration": task.duration,
+    }
+
+    updated_values.update(changes)
+
+    validate_task_times(
+        start_time=updated_values["start_time"],
+        end_time=updated_values["end_time"],
+        deadline_time=updated_values["deadline_time"],
+        duration=updated_values["duration"],
+    )
+
     try:
-        for key, value in task_data.model_dump(exclude_unset=True).items():
+        for key, value in changes.items():
             setattr(task, key, value)
 
         db.commit()
@@ -110,7 +190,10 @@ def delete_task(db: Session, task: Task):
 def get_biorhythm_cache(db: Session, user_id: int, target_date: date):
     return (
         db.query(BiorhythmLog)
-        .filter(BiorhythmLog.user_id == user_id, BiorhythmLog.date == target_date)
+        .filter(
+            BiorhythmLog.user_id == user_id,
+            BiorhythmLog.date == target_date,
+        )
         .first()
     )
 
@@ -136,6 +219,15 @@ def save_biorhythm_cache(
         db.commit()
         db.refresh(log)
         return log
+    except IntegrityError:
+        db.rollback()
+
+        existing_log = get_biorhythm_cache(db, user_id, target_date)
+
+        if existing_log is not None:
+            return existing_log
+
+        raise
     except Exception:
         db.rollback()
         raise
@@ -147,7 +239,7 @@ def save_biorhythm_cache(
 def get_or_create_user_settings(db: Session, user_id: int):
     settings = db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
 
-    if settings:
+    if settings is not None:
         return settings
 
     settings = UserSettings(user_id=user_id)
@@ -157,6 +249,17 @@ def get_or_create_user_settings(db: Session, user_id: int):
         db.commit()
         db.refresh(settings)
         return settings
+    except IntegrityError:
+        db.rollback()
+
+        existing_settings = (
+            db.query(UserSettings).filter(UserSettings.user_id == user_id).first()
+        )
+
+        if existing_settings is not None:
+            return existing_settings
+
+        raise
     except Exception:
         db.rollback()
         raise
@@ -195,7 +298,10 @@ def get_user_notifications(db: Session, user_id: int):
 def get_notification(db: Session, user_id: int, notification_id: int):
     return (
         db.query(Notification)
-        .filter(Notification.id == notification_id, Notification.user_id == user_id)
+        .filter(
+            Notification.id == notification_id,
+            Notification.user_id == user_id,
+        )
         .first()
     )
 
@@ -241,8 +347,14 @@ def mark_all_notifications_read(db: Session, user_id: int):
     try:
         (
             db.query(Notification)
-            .filter(Notification.user_id == user_id, Notification.is_read == False)
-            .update({"is_read": True}, synchronize_session=False)
+            .filter(
+                Notification.user_id == user_id,
+                Notification.is_read.is_(False),
+            )
+            .update(
+                {"is_read": True},
+                synchronize_session=False,
+            )
         )
 
         db.commit()
