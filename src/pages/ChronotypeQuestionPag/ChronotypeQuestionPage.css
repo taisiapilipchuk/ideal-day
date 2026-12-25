@@ -1,0 +1,138 @@
+.chronotype-page {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.chronotype-content {
+  margin-top: 80px;
+}
+
+.chronotype-progress {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #777777;
+}
+
+.chronotype-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.chronotype-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.chronotype-option {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  background: white;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chronotype-option:hover {
+  border-color: #222222;
+}
+
+.chronotype-option.selected {
+  border-color: #222222;
+  background: #eeeeee;
+}
+
+.chronotype-next-button {
+  width: 100%;
+  height: 52px;
+  margin-top: 24px;
+  border: none;
+  border-radius: 12px;
+  background: #222222;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.chronotype-back-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.chronotype-error {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #d32f2f;
+}
+
+
+/* Подсказка о хронотипах */
+
+.chronotype-hint-intro {
+  margin: 12px 0 16px;
+  color: #77716c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.chronotype-hints {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.chronotype-hint-card {
+  padding: 16px 14px;
+  border: 1px solid #e9e1d8;
+  border-radius: 18px;
+  background: #fffaf4;
+}
+
+.chronotype-hint-icon {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 25px;
+}
+
+.chronotype-hint-card h3 {
+  margin: 0 0 8px;
+  color: #51453e;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chronotype-hint-card p {
+  margin: 0;
+  color: #77716c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chronotype-hint-note {
+  margin: 0 0 18px;
+  color: #898078;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* На узком экране карточки располагаются друг под другом */
+
+@media (max-width: 480px) {
+  .chronotype-hints {
+    grid-template-columns: 1fr;
+  }
+
+  .chronotype-hint-card {
+    padding: 14px;
+  }
+}
