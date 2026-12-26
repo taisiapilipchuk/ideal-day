@@ -4,9 +4,24 @@ import { getBiorhythm } from '../api'
 import './BiorhythmsPage.css'
 
 const CYCLES = [
-  { id: 'physical', name: 'Физический', period: 23, color: '#078b91' },
-  { id: 'emotional', name: 'Эмоциональный', period: 28, color: '#e76591' },
-  { id: 'intellectual', name: 'Интеллектуальный', period: 33, color: '#6046ed' },
+  {
+    id: 'physical',
+    name: 'Физический',
+    period: 23,
+    color: '#078b91',
+  },
+  {
+    id: 'emotional',
+    name: 'Эмоциональный',
+    period: 28,
+    color: '#e76591',
+  },
+  {
+    id: 'intellectual',
+    name: 'Интеллектуальный',
+    period: 33,
+    color: '#6046ed',
+  },
 ]
 
 function shiftDate(date, days) {
@@ -23,29 +38,53 @@ function dateToISO(date) {
   return `${year}-${month}-${day}`
 }
 
-function dateLabel(date, options = { day: 'numeric', month: 'long' }) {
+function dateLabel(
+  date,
+  options = { day: 'numeric', month: 'long' },
+) {
   return new Intl.DateTimeFormat('ru-RU', options).format(date)
 }
 
 function getRange(anchor, period) {
-  if (period === 'day') return [new Date(anchor), new Date(anchor)]
+  if (period === 'day') {
+    return [new Date(anchor), new Date(anchor)]
+  }
 
   if (period === 'week') {
     const start = new Date(anchor)
     const weekday = (start.getDay() + 6) % 7
+
     start.setDate(start.getDate() - weekday)
 
     const end = shiftDate(start, 6)
+
     return [start, end]
   }
 
-  const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
-  const end = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
+  const start = new Date(
+    anchor.getFullYear(),
+    anchor.getMonth(),
+    1,
+  )
+
+  const end = new Date(
+    anchor.getFullYear(),
+    anchor.getMonth() + 1,
+    0,
+  )
 
   return [start, end]
 }
 
-function buildPath(cycle, start, count, width, height, dataByDate) {
+// Построение графика по значениям, полученным с backend.
+function buildPath(
+  cycle,
+  start,
+  count,
+  width,
+  height,
+  dataByDate,
+) {
   const left = 18
   const right = width - 18
   const top = 14
@@ -54,7 +93,7 @@ function buildPath(cycle, start, count, width, height, dataByDate) {
   const points = Array.from({ length: count }, (_, index) => {
     const date = shiftDate(start, index)
     const data = dataByDate[dateToISO(date)]
-    const value = data?.[cycle.id] ?? 0
+    const value = Number(data?.[cycle.id] ?? 0)
 
     const x = count === 1
       ? (left + right) / 2
@@ -68,7 +107,7 @@ function buildPath(cycle, start, count, width, height, dataByDate) {
   return points.join(' ')
 }
 
-function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
+function BiorhythmsPage({ user, onOpenProfile }) {
   const [period, setPeriod] = useState('week')
   const [anchor, setAnchor] = useState(() => new Date())
   const [selectedCycle, setSelectedCycle] = useState('all')
@@ -79,11 +118,13 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
 
   const [start, end] = getRange(anchor, period)
 
+  const startTime = start.getTime()
+
   const count = period === 'day'
     ? 1
     : Math.round((end - start) / 86400000) + 1
 
-  // Загружаем биоритмы с backend для всех дат периода
+  // Загружаем биоритмы непосредственно с backend.
   useEffect(() => {
     let cancelled = false
 
@@ -92,9 +133,10 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
       setError('')
 
       try {
-        const dates = Array.from({ length: count }, (_, index) => {
-          return shiftDate(start, index)
-        })
+        const dates = Array.from(
+          { length: count },
+          (_, index) => shiftDate(start, index),
+        )
 
         const results = await Promise.all(
           dates.map(async (date) => {
@@ -102,7 +144,7 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
             const data = await getBiorhythm(dateString)
 
             return [dateString, data]
-          })
+          }),
         )
 
         if (!cancelled) {
@@ -110,7 +152,9 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.message || 'Не удалось загрузить биоритмы')
+          setError(
+            err.message || 'Не удалось загрузить биоритмы',
+          )
         }
       } finally {
         if (!cancelled) {
@@ -124,25 +168,30 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
     return () => {
       cancelled = true
     }
-  }, [period, anchor, count, start.getTime()])
+  }, [period, anchor, count, startTime])
 
+  // Значения выбранного дня.
   const currentValues = CYCLES.map((cycle) => ({
     ...cycle,
-    value: dataByDate[dateToISO(anchor)]?.[cycle.id] ?? 0,
+    value: Number(
+      dataByDate[dateToISO(anchor)]?.[cycle.id] ?? 0,
+    ),
   }))
 
-  // Критические дни получаем непосредственно из backend
+  // Критические дни также получаем с backend.
   const criticalDays = useMemo(() => {
     const found = []
 
-    for (let index = 0; index < count; index++) {
-      const date = shiftDate(start, index)
+    for (let index = 0; index < count; index += 1) {
+      const date = shiftDate(new Date(startTime), index)
       const data = dataByDate[dateToISO(date)]
 
-      if (!data?.critical_cycles?.length) continue
+      if (!data?.critical_cycles?.length) {
+        continue
+      }
 
       const crossed = CYCLES.filter((cycle) =>
-        data.critical_cycles.includes(cycle.id)
+        data.critical_cycles.includes(cycle.id),
       )
 
       if (crossed.length) {
@@ -151,8 +200,9 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
     }
 
     return found
-  }, [dataByDate, start.getTime(), count])
+  }, [dataByDate, startTime, count])
 
+  // Заголовок выбранного периода.
   const rangeText = period === 'day'
     ? dateLabel(anchor, {
         weekday: 'long',
@@ -167,6 +217,7 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
           year: 'numeric',
         }).format(anchor)
 
+  // Переключение между периодами.
   function moveRange(direction) {
     if (period === 'day') {
       setAnchor((date) => shiftDate(date, direction))
@@ -177,8 +228,12 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
     }
 
     if (period === 'month') {
-      setAnchor((date) =>
-        new Date(date.getFullYear(), date.getMonth() + direction, 1)
+      setAnchor(
+        (date) => new Date(
+          date.getFullYear(),
+          date.getMonth() + direction,
+          1,
+        ),
       )
     }
   }
@@ -188,32 +243,71 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
 
   const visibleCycles = selectedCycle === 'all'
     ? CYCLES
-    : CYCLES.filter((cycle) => cycle.id === selectedCycle)
+    : CYCLES.filter(
+        (cycle) => cycle.id === selectedCycle,
+      )
+
+  const selectedDayIndex = Math.max(
+    0,
+    Math.min(
+      count - 1,
+      Math.floor((anchor - start) / 86400000),
+    ),
+  )
+
+  const selectedDayX =
+    18 + (
+      selectedDayIndex / Math.max(1, count - 1)
+    ) * 684
 
   return (
     <main className="biorhythm-page">
       <div className="biorhythm-content">
+
+        {/* Заголовок */}
+
         <header className="biorhythm-header">
           <div>
-            <p className="biorhythm-eyebrow">ТВОИ РИТМЫ</p>
+            <p className="biorhythm-eyebrow">
+              ТВОИ РИТМЫ
+            </p>
+
             <h1>Биоритмы</h1>
-            <p>Узнай, как меняются твои расчётные показатели.</p>
+
+            <p>
+              Узнай, как меняются твои расчётные показатели.
+            </p>
           </div>
 
           <button
+            type="button"
             className="biorhythm-avatar"
             onClick={onOpenProfile}
             aria-label="Открыть профиль"
           >
-            {(user?.username || 'П')[0]}
+            {(user?.username || 'П')[0].toUpperCase()}
           </button>
         </header>
 
+        {/* Основная панель графика */}
+
         <section className="biorhythm-panel">
-          <div className="biorhythm-tabs" role="tablist" aria-label="Период прогноза">
-            {[['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']].map(([id, label]) => (
+
+          {/* Переключение периода */}
+
+          <div
+            className="biorhythm-tabs"
+            role="tablist"
+            aria-label="Период прогноза"
+          >
+            {[
+              ['day', 'День'],
+              ['week', 'Неделя'],
+              ['month', 'Месяц'],
+            ].map(([id, label]) => (
               <button
                 key={id}
+                type="button"
                 role="tab"
                 aria-selected={period === id}
                 className={period === id ? 'active' : ''}
@@ -224,10 +318,26 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
             ))}
           </div>
 
+          {/* Навигация по датам */}
+
           <div className="biorhythm-range">
-            <button onClick={() => moveRange(-1)} aria-label="Предыдущий период">‹</button>
+            <button
+              type="button"
+              onClick={() => moveRange(-1)}
+              aria-label="Предыдущий период"
+            >
+              ‹
+            </button>
+
             <strong>{rangeText}</strong>
-            <button onClick={() => moveRange(1)} aria-label="Следующий период">›</button>
+
+            <button
+              type="button"
+              onClick={() => moveRange(1)}
+              aria-label="Следующий период"
+            >
+              ›
+            </button>
           </div>
 
           <div className="biorhythm-chart-heading">
@@ -235,26 +345,53 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
             <span>−100% / +100%</span>
           </div>
 
-          <div className={`biorhythm-chart-wrap ${period === 'day' ? 'is-day' : ''}`}>
+          {/* График или значения за день */}
+
+          <div
+            className={`biorhythm-chart-wrap ${
+              period === 'day' ? 'is-day' : ''
+            }`}
+          >
             {period === 'day' ? (
-              <div className="biorhythm-day-values" role="list" aria-label="Показатели биоритмов за выбранный день">
+              <div
+                className="biorhythm-day-values"
+                role="list"
+                aria-label="Показатели биоритмов за выбранный день"
+              >
                 {currentValues
-                  .filter((cycle) => selectedCycle === 'all' || selectedCycle === cycle.id)
+                  .filter(
+                    (cycle) =>
+                      selectedCycle === 'all' ||
+                      selectedCycle === cycle.id,
+                  )
                   .map((cycle) => (
-                    <div className="biorhythm-day-row" role="listitem" key={cycle.id}>
+                    <div
+                      className="biorhythm-day-row"
+                      role="listitem"
+                      key={cycle.id}
+                    >
                       <div className="biorhythm-day-row-heading">
                         <span>
-                          <i style={{ background: cycle.color }} />
+                          <i
+                            style={{
+                              background: cycle.color,
+                            }}
+                          />
                           {cycle.name}
                         </span>
 
-                        <strong style={{ color: cycle.color }}>
-                          {cycle.value > 0 ? '+' : ''}{cycle.value}%
+                        <strong
+                          style={{ color: cycle.color }}
+                        >
+                          {loading
+                            ? '...'
+                            : `${cycle.value > 0 ? '+' : ''}${cycle.value}%`}
                         </strong>
                       </div>
 
                       <div className="biorhythm-day-track">
                         <span className="biorhythm-day-zero" />
+
                         <span
                           className="biorhythm-day-fill"
                           style={{
@@ -262,7 +399,9 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                             left: cycle.value < 0
                               ? `${50 + cycle.value / 2}%`
                               : '50%',
-                            width: `${Math.abs(cycle.value) / 2}%`,
+                            width: loading
+                              ? '0%'
+                              : `${Math.abs(cycle.value) / 2}%`,
                           }}
                         />
                       </div>
@@ -277,6 +416,14 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                     </div>
                   ))}
               </div>
+            ) : loading && Object.keys(dataByDate).length === 0 ? (
+              <p className="biorhythm-empty">
+                Загружаем график биоритмов...
+              </p>
+            ) : error ? (
+              <p className="biorhythm-empty">
+                Не удалось загрузить данные графика.
+              </p>
             ) : (
               <>
                 <svg
@@ -286,20 +433,37 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                   role="img"
                   aria-label={`График биоритмов: ${rangeText}`}
                 >
-                  {[30, 90, 150, 210, 270].map((y, index) => (
-                    <g key={y}>
-                      <line
-                        x1="18"
-                        x2="702"
-                        y1={y}
-                        y2={y}
-                        className={index === 2 ? 'zero-line' : 'grid-line'}
-                      />
-                      <text x="2" y={y + 4} className="axis-label">
-                        {['+100%', '+50%', '0%', '−50%', '−100%'][index]}
-                      </text>
-                    </g>
-                  ))}
+                  {[30, 90, 150, 210, 270].map(
+                    (y, index) => (
+                      <g key={y}>
+                        <line
+                          x1="18"
+                          x2="702"
+                          y1={y}
+                          y2={y}
+                          className={
+                            index === 2
+                              ? 'zero-line'
+                              : 'grid-line'
+                          }
+                        />
+
+                        <text
+                          x="2"
+                          y={y + 4}
+                          className="axis-label"
+                        >
+                          {[
+                            '+100%',
+                            '+50%',
+                            '0%',
+                            '−50%',
+                            '−100%',
+                          ][index]}
+                        </text>
+                      </g>
+                    ),
+                  )}
 
                   {visibleCycles.map((cycle) => (
                     <polyline
@@ -310,7 +474,7 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                         chartCount,
                         720,
                         300,
-                        dataByDate
+                        dataByDate,
                       )}
                       fill="none"
                       stroke={cycle.color}
@@ -321,57 +485,60 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                   ))}
 
                   <line
-                    x1={18 + (
-                      (
-                        Math.max(
-                          0,
-                          Math.min(
-                            count - 1,
-                            Math.floor((anchor - start) / 86400000)
-                          )
-                        ) / Math.max(1, count - 1)
-                      ) * 684
-                    )}
-                    x2={18 + (
-                      (
-                        Math.max(
-                          0,
-                          Math.min(
-                            count - 1,
-                            Math.floor((anchor - start) / 86400000)
-                          )
-                        ) / Math.max(1, count - 1)
-                      ) * 684
-                    )}
+                    x1={selectedDayX}
+                    x2={selectedDayX}
                     y1="12"
                     y2="282"
                     className="selected-day-line"
                   />
                 </svg>
 
+                {/* Подписи дат */}
+
                 <div className="biorhythm-x-labels">
                   {period === 'week'
-                    ? Array.from({ length: 7 }, (_, i) => (
-                        <span
-                          key={i}
-                          className={
-                            shiftDate(start, i).toDateString() === anchor.toDateString()
-                              ? 'is-selected'
-                              : ''
-                          }
-                        >
-                          <b>{dateLabel(shiftDate(start, i), { weekday: 'short' })}</b>
-                          <small>{dateLabel(shiftDate(start, i), { day: 'numeric' })}</small>
-                        </span>
-                      ))
+                    ? Array.from(
+                        { length: 7 },
+                        (_, index) => (
+                          <span
+                            key={index}
+                            className={
+                              shiftDate(start, index).toDateString() ===
+                              anchor.toDateString()
+                                ? 'is-selected'
+                                : ''
+                            }
+                          >
+                            <b>
+                              {dateLabel(
+                                shiftDate(start, index),
+                                { weekday: 'short' },
+                              )}
+                            </b>
+
+                            <small>
+                              {dateLabel(
+                                shiftDate(start, index),
+                                { day: 'numeric' },
+                              )}
+                            </small>
+                          </span>
+                        ),
+                      )
                     : [1, 5, 10, 15, 20, 25, count]
-                        .filter((value, index, array) =>
-                          array.indexOf(value) === index && value <= count
+                        .filter(
+                          (value, index, array) =>
+                            array.indexOf(value) === index &&
+                            value <= count,
                         )
                         .map((value) => (
                           <span
                             key={value}
-                            className={value === anchor.getDate() ? 'is-selected' : ''}
+                            className={
+                              value === anchor.getDate()
+                                ? 'is-selected'
+                                : ''
+                            }
                           >
                             {value}
                           </span>
@@ -381,9 +548,14 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
             )}
           </div>
 
+          {/* Переключение отображаемых циклов */}
+
           <div className="biorhythm-legend">
             <button
-              className={selectedCycle === 'all' ? 'selected' : ''}
+              type="button"
+              className={
+                selectedCycle === 'all' ? 'selected' : ''
+              }
               onClick={() => setSelectedCycle('all')}
             >
               Все ритмы
@@ -391,11 +563,16 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
 
             {CYCLES.map((cycle) => (
               <button
+                type="button"
                 key={cycle.id}
-                className={selectedCycle === cycle.id ? 'selected' : ''}
+                className={
+                  selectedCycle === cycle.id ? 'selected' : ''
+                }
                 onClick={() => setSelectedCycle(cycle.id)}
               >
-                <i style={{ background: cycle.color }} />
+                <i
+                  style={{ background: cycle.color }}
+                />
                 {cycle.name}
               </button>
             ))}
@@ -410,13 +587,20 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
           </p>
         </section>
 
+        {/* Карточки текущих значений */}
+
         <section className="biorhythm-values-grid">
           {currentValues.map((cycle) => (
-            <article className="biorhythm-value-card" key={cycle.id}>
+            <article
+              className="biorhythm-value-card"
+              key={cycle.id}
+            >
               <p>{cycle.name}</p>
 
               <strong style={{ color: cycle.color }}>
-                {loading ? '...' : `${cycle.value > 0 ? '+' : ''}${cycle.value}%`}
+                {loading
+                  ? '...'
+                  : `${cycle.value > 0 ? '+' : ''}${cycle.value}%`}
               </strong>
 
               <span>
@@ -430,26 +614,42 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
           ))}
         </section>
 
+        {/* Критические дни */}
+
         <section className="biorhythm-panel biorhythm-critical">
           <div className="biorhythm-section-title">
             <div>
-              <p className="biorhythm-eyebrow">КАЛЕНДАРЬ</p>
+              <p className="biorhythm-eyebrow">
+                КАЛЕНДАРЬ
+              </p>
+
               <h2>Критические дни</h2>
             </div>
 
-            <span>{criticalDays.length} в периоде</span>
+            <span>
+              {criticalDays.length} в периоде
+            </span>
           </div>
 
           {loading ? (
-            <p className="biorhythm-empty">Загрузка критических дней...</p>
+            <p className="biorhythm-empty">
+              Загрузка критических дней...
+            </p>
           ) : error ? (
-            <p className="biorhythm-empty">Не удалось загрузить критические дни.</p>
+            <p className="biorhythm-empty">
+              Не удалось загрузить критические дни.
+            </p>
           ) : criticalDays.length ? (
             <div className="biorhythm-critical-list">
               {criticalDays.map((item) => (
-                <article key={dateToISO(item.date)}>
+                <article
+                  key={dateToISO(item.date)}
+                >
                   <div className="biorhythm-critical-date">
-                    {dateLabel(item.date, { day: 'numeric', month: 'short' })}
+                    {dateLabel(
+                      item.date,
+                      { day: 'numeric', month: 'short' },
+                    )}
                   </div>
 
                   <div>
@@ -459,11 +659,23 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
                         : `Пересечение: ${item.crossed[0].name.toLowerCase()}`}
                     </strong>
 
-                    <p>{item.crossed.map((cycle) => cycle.name).join(', ')}</p>
+                    <p>
+                      {item.crossed
+                        .map((cycle) => cycle.name)
+                        .join(', ')}
+                    </p>
                   </div>
 
-                  <span className={item.crossed.length > 1 ? 'multiple' : ''}>
-                    {item.crossed.length > 1 ? 'Совпадение' : 'Критический'}
+                  <span
+                    className={
+                      item.crossed.length > 1
+                        ? 'multiple'
+                        : ''
+                    }
+                  >
+                    {item.crossed.length > 1
+                      ? 'Совпадение'
+                      : 'Критический'}
                   </span>
                 </article>
               ))}
@@ -475,23 +687,6 @@ function BiorhythmsPage({ user, onOpenHome, onOpenProfile }) {
           )}
         </section>
       </div>
-
-      <nav className="biorhythm-navigation">
-        <button onClick={onOpenHome}>
-          <span>⌂</span>
-          Главная
-        </button>
-
-        <button className="active">
-          <span>⌁</span>
-          Биоритмы
-        </button>
-
-        <button onClick={onOpenProfile}>
-          <span>♙</span>
-          Профиль
-        </button>
-      </nav>
     </main>
   )
 }

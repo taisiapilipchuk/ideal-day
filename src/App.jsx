@@ -16,12 +16,18 @@ import ChronotypeQuestion5Page from './pages/ChronotypeQuestion5Page'
 import ProfilePage from './pages/ProfilePage'
 import TasksPage from './pages/TasksPage'
 import SchedulePage from './pages/SchedulePage'
+import SettingsPage from './pages/SettingsPage'
+
+import AppNavigation from './components/AppNavigation'
+import BottomNavigation from './components/BottomNavigation/BottomNavigation'
 
 function App() {
   const [page, setPage] = useState('start')
   const [registrationError, setRegistrationError] = useState('')
   const [currentUser, setCurrentUser] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
 
   const [registrationData, setRegistrationData] = useState({
     username: '',
@@ -31,7 +37,24 @@ function App() {
     answers: ['', '', '', '', ''],
   })
 
-  // Проверяем авторизацию при запуске приложения
+  // Определяем ширину экрана для выбора навигации.
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 640px)')
+
+    function handleViewportChange() {
+      setIsMobileViewport(mediaQuery.matches)
+    }
+
+    handleViewportChange()
+
+    mediaQuery.addEventListener('change', handleViewportChange)
+
+    return () => {
+      mediaQuery.removeEventListener('change', handleViewportChange)
+    }
+  }, [])
+
+  // Проверяем авторизацию при запуске приложения.
   useEffect(() => {
     async function checkAuth() {
       const token = localStorage.getItem('access_token')
@@ -45,7 +68,7 @@ function App() {
         const user = await getCurrentUser()
         setCurrentUser(user)
         setPage('home')
-      } catch (error) {
+      } catch {
         localStorage.removeItem('access_token')
         setCurrentUser(null)
         setPage('start')
@@ -55,6 +78,34 @@ function App() {
     }
 
     checkAuth()
+  }, [])
+
+  // Получаем событие установки PWA от браузера.
+  useEffect(() => {
+    function handleBeforeInstallPrompt(event) {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+
+    function handleAppInstalled() {
+      setInstallPrompt(null)
+    }
+
+    window.addEventListener(
+      'beforeinstallprompt',
+      handleBeforeInstallPrompt,
+    )
+
+    window.addEventListener('appinstalled', handleAppInstalled)
+
+    return () => {
+      window.removeEventListener(
+        'beforeinstallprompt',
+        handleBeforeInstallPrompt,
+      )
+
+      window.removeEventListener('appinstalled', handleAppInstalled)
+    }
   }, [])
 
   function updateRegistrationData(data) {
@@ -109,12 +160,45 @@ function App() {
     setPage('home')
   }
 
+  function handleLogout() {
+    localStorage.removeItem('access_token')
+    setCurrentUser(null)
+    setInstallPrompt(null)
+    setPage('start')
+  }
+
+  function handleNavigate(nextPage) {
+    setPage(nextPage)
+  }
+
   if (checkingAuth) {
     return <div>Загрузка...</div>
   }
 
+  const authenticatedPages = [
+    'home',
+    'biorhythms',
+    'tasks',
+    'schedule',
+    'profile',
+    'settings',
+  ]
+
+  const showAppNavigation =
+    Boolean(currentUser) && authenticatedPages.includes(page)
+
+  const showMobileNavigation =
+    showAppNavigation && isMobileViewport
+
   return (
     <div className="app">
+      {showAppNavigation && (
+        <AppNavigation
+          activePage={page}
+          onNavigate={handleNavigate}
+        />
+      )}
+
       {page === 'start' && (
         <StartPage
           onRegister={() => setPage('register')}
@@ -153,6 +237,8 @@ function App() {
         <ProfilePage
           user={currentUser}
           onOpenHome={() => setPage('home')}
+          onOpenSettings={() => setPage('settings')}
+          onLogout={handleLogout}
         />
       )}
 
@@ -180,6 +266,14 @@ function App() {
           onOpenHome={() => setPage('home')}
           onOpenTasks={() => setPage('tasks')}
           onOpenBiorhythms={() => setPage('biorhythms')}
+          onOpenProfile={() => setPage('profile')}
+        />
+      )}
+
+      {page === 'settings' && (
+        <SettingsPage
+          installPrompt={installPrompt}
+          onInstallPromptClear={() => setInstallPrompt(null)}
           onOpenProfile={() => setPage('profile')}
         />
       )}
@@ -245,6 +339,18 @@ function App() {
             </p>
           )}
         </>
+      )}
+
+      {showMobileNavigation && (
+        <BottomNavigation
+          activeTab={page}
+          onOpenHome={() => setPage('home')}
+          onOpenBiorhythms={() => setPage('biorhythms')}
+          onOpenTasks={() => setPage('tasks')}
+          onOpenSchedule={() => setPage('schedule')}
+          onOpenProfile={() => setPage('profile')}
+          onOpenSettings={() => setPage('settings')}
+        />
       )}
     </div>
   )

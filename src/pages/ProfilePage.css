@@ -1,241 +1,480 @@
+
+/* ==================================================
+   СТРАНИЦА ПРОФИЛЯ
+   ================================================== */
+
 .profile-page {
   box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
-  padding: 28px 20px 110px;
+  padding: 30px 22px 112px;
   background: #f5f6f8;
+  color: #20252b;
 }
 
 .profile-content {
   box-sizing: border-box;
   width: 100%;
-  max-width: 430px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
-.profile-title {
-  margin: 0;
-  color: #202633;
-  font-size: 28px;
-  line-height: 1.2;
-  font-weight: 700;
+/* Верхняя панель */
+
+.profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
 }
 
-.profile-subtitle {
-  margin: 8px 0 18px;
-  color: #8993a5;
-  font-size: 13px;
-  line-height: 1.5;
+.profile-header-label {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #98a2b3;
 }
+
+.profile-header-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-header-settings img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+/* Вводный блок */
+
+.profile-intro-title {
+  margin: 15px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: 0.012em;
+  color: #20252b;
+}
+
+.profile-intro-description {
+  margin: 20px 0 24px;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+  letter-spacing: 0.012em;
+  color: #667085;
+}
+
+/* Карточка пользователя */
+
+.profile-user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 25px 20px;
+  border-radius: 22px;
+  background: #f6f8fa;
+}
+
+.profile-user-info-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 50%;
+  background: #5644d8;
+  color: #fff;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.012em;
+}
+
+.profile-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.profile-user-name {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.012em;
+  color: #20252b;
+}
+
+.profile-user-chronotype {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 100px;
+  background: #fff;
+  color: #5644d8;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+/* Разделы профиля */
 
 .profile-section {
   box-sizing: border-box;
   width: 100%;
-  padding: 20px;
-  border: 1px solid #e8ebf0;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 5px 20px rgba(34, 45, 70, 0.035);
+  margin-top: 24px;
 }
 
 .profile-section-title {
-  margin: 0 0 18px;
-  color: #202633;
-  font-size: 16px;
-  font-weight: 700;
+  margin: 0 0 12px;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #98a2b3;
 }
 
-.profile-field {
+/* Список пунктов */
+
+.profile-menu-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 0 0 13px;
-  margin: 0 0 13px;
-  border-bottom: 1px solid #edf0f4;
-}
-
-.profile-label {
-  color: #8993a5;
-  font-size: 11px;
-}
-
-.profile-field-value {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 28px;
-  color: #30394a;
-  font-size: 13px;
-}
-
-.profile-edit-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  border: 0;
-  border-radius: 9px;
-  background: #f3f5f8;
-  color: #596579;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.profile-edit-button:hover {
-  background: #e9eaff;
-  color: #6046ed;
-}
-
-.profile-edit-form {
-  display: grid;
   gap: 10px;
 }
 
-.profile-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid #dfe4ec;
-  border-radius: 9px;
-  background: #fff;
-  color: #30394a;
-  font: inherit;
-  font-size: 13px;
-}
-
-.profile-input:focus {
-  outline: 2px solid rgba(96, 70, 237, 0.18);
-  border-color: #6046ed;
-}
-
-.profile-edit-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.profile-save-button,
-.profile-cancel-button {
-  min-height: 34px;
-  padding: 7px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.profile-save-button {
-  border: 1px solid #6046ed;
-  background: #6046ed;
-  color: #fff;
-}
-
-.profile-cancel-button {
-  border: 1px solid #e3e7ee;
-  background: #fff;
-  color: #68758b;
-}
-
-.profile-notifications {
+.profile-menu-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 3px;
-}
-
-.profile-notifications-title {
-  margin: 0;
-  color: #30394a;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.profile-notifications-description {
-  margin: 4px 0 0;
-  color: #8993a5;
-  font-size: 10px;
-}
-
-.profile-toggle {
-  position: relative;
-  width: 42px;
-  height: 24px;
-  flex: 0 0 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 99px;
-  background: #cbd1da;
-  cursor: pointer;
-  transition: background .18s ease;
-}
-
-.profile-toggle.is-active {
-  background: #6046ed;
-}
-
-.profile-toggle-circle {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,.15);
-  transition: transform .18s ease;
-}
-
-.profile-toggle.is-active .profile-toggle-circle {
-  transform: translateX(18px);
-}
-
-.profile-logout-button {
-  display: block;
   box-sizing: border-box;
   width: 100%;
-  margin-top: 18px;
-  padding: 12px 16px;
-  border: 1px solid #f0d7d3;
-  border-radius: 11px;
-  background: #fff;
-  color: #c35b51;
-  font-size: 13px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 17px;
+  background: #f6f8fa;
+  color: inherit;
+  text-align: left;
+}
+
+button.profile-menu-item {
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+button.profile-menu-item:hover {
+  background: #eef0f6;
+}
+
+/* Содержимое пункта */
+
+.profile-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profile-menu-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+
+.profile-menu-icon img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.profile-menu-icon--logout img {
+  width: 32px;
+  height: 32px;
+}
+
+.profile-menu-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.profile-menu-caption {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.012em;
+  color: #667085;
+}
+
+.profile-menu-value {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 15px;
   font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.012em;
+  color: #20252b;
+}
+
+.profile-email-value {
+  word-break: break-word;
+}
+
+/* Стрелка */
+
+.profile-menu-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.profile-menu-chevron img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Уведомления */
+
+.profile-menu-item:has(.profile-menu-icon img[src*="notifications"]) {
   cursor: pointer;
 }
 
-.profile-logout-button:hover {
-  background: #fff8f7;
+/* Выход из аккаунта */
+
+.profile-logout-item {
+  background: #fff5f5;
 }
+
+button.profile-logout-item:hover {
+  background: #ffeded;
+}
+
+.profile-menu-row--logout {
+  align-items: center;
+}
+
+.profile-menu-value--logout {
+  color: #d64545;
+}
+
+/* Кнопка возврата на главную */
 
 .profile-home-button {
   display: block;
   width: 100%;
-  margin-top: 9px;
+  min-height: 44px;
+  margin-top: 16px;
   padding: 11px 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 11px;
   background: transparent;
   color: #68758b;
+  font-family: 'Golos Text', sans-serif;
   font-size: 13px;
+  font-weight: 500;
+  text-align: center;
   cursor: pointer;
+  transition: background 0.18s ease;
 }
 
 .profile-home-button:hover {
   background: #eceef3;
 }
 
-@media (max-width: 480px) {
+/* Фокус */
+
+.profile-page button:focus-visible {
+  outline: 2px solid #5644d8;
+  outline-offset: 3px;
+}
+
+/* ==================================================
+   АДАПТАЦИЯ ДЛЯ ПЛАНШЕТОВ И ТЕЛЕФОНОВ
+   ================================================== */
+
+@media (max-width: 650px) {
   .profile-page {
-    padding: 22px 16px 100px;
+    padding: 24px 16px calc(112px + env(safe-area-inset-bottom, 0px));
   }
+
   .profile-content {
     max-width: none;
   }
+
+  .profile-intro-title {
+    font-size: 52px;
+  }
+
+  .profile-user-card {
+    padding: 23px 17px;
+  }
+
   .profile-section {
-    padding: 17px;
+    margin-top: 21px;
+  }
+
+  .profile-menu-item {
+    min-height: 72px;
+    padding: 13px;
+  }
+}
+
+/* Узкие экраны */
+
+@media (max-width: 390px) {
+  .profile-page {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .profile-intro-title {
+    font-size: 46px;
+  }
+
+  .profile-intro-description {
+    margin-top: 17px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+
+  .profile-user-card {
+    padding: 19px 14px;
+    border-radius: 19px;
+  }
+
+  .profile-avatar {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+    font-size: 27px;
+  }
+
+  .profile-user-name {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .profile-menu-item {
+    gap: 8px;
+    min-height: 68px;
+    padding: 11px;
+    border-radius: 15px;
+  }
+
+  .profile-menu-row {
+    gap: 9px;
+  }
+
+  .profile-menu-value {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .profile-menu-caption {
+    font-size: 10px;
+  }
+
+  .profile-menu-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .profile-menu-icon img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Очень маленькие экраны */
+
+@media (max-width: 340px) {
+  .profile-intro-title {
+    font-size: 42px;
+  }
+
+  .profile-user-card {
+    padding: 16px 11px;
+  }
+
+  .profile-menu-item {
+    padding: 10px 8px;
+  }
+
+  .profile-menu-row {
+    gap: 7px;
+  }
+
+  .profile-menu-value {
+    font-size: 12px;
+  }
+}
+
+/* Уменьшение анимации */
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-page *,
+  .profile-page *::before,
+  .profile-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
   }
 }

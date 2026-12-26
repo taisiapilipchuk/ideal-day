@@ -10,14 +10,65 @@ body,
   min-height: 100%;
 }
 
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-padding-bottom: 82px;
+}
+
 body {
+  min-width: 320px;
   font-family: Arial, sans-serif;
   background: #f5f6f8;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 .app {
   width: 100%;
+  min-width: 0;
   min-height: 100vh;
   margin: 0 auto;
   background: #f5f6f8;
+  overflow-x: clip;
+}
+
+/* Доступность */
+:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 3px;
+}
+
+/* Компактный режим */
+html[data-compact-mode='true'] .home-card,
+html[data-compact-mode='true'] .biorhythm-panel,
+html[data-compact-mode='true'] .tasks-list-panel,
+html[data-compact-mode='true'] .schedule-timeline-panel,
+html[data-compact-mode='true'] .settings-card {
+  padding: 15px;
+}
+
+/* Уменьшение анимации */
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Ограничение ширины элементов */
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+/* Безопасные отступы для мобильных устройств */
+@supports (padding: max(0px)) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

@@ -1,0 +1,90 @@
+
+.app-navigation {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(8px, 3.2vw, 44px);
+
+  min-height: 64px;
+  padding: 8px 14px max(8px, env(safe-area-inset-bottom, 0px));
+
+  border-top: 1px solid #e9edf2;
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(12px);
+}
+
+.app-navigation-item {
+  display: flex;
+  flex: 0 1 92px;
+  min-width: 70px;
+  min-height: 46px;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+
+  color: #8b96aa;
+
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.app-navigation-item:hover {
+  background: #f6f5ff;
+  color: #6046ed;
+}
+
+.app-navigation-item.is-active {
+  color: #6046ed;
+  font-weight: 700;
+}
+
+.app-navigation-item:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 2px;
+}
+
+.app-navigation-icon {
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.app-navigation-label {
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 10px;
+  font-weight: inherit;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .app-navigation {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-navigation-item {
+    transition: none;
+  }
+}

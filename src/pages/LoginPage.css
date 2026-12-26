@@ -1,6 +1,9 @@
+
 .login-page {
   min-height: 100vh;
+  min-height: 100svh;
   padding: 24px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
 .login-back-button {
@@ -11,8 +14,16 @@
   cursor: pointer;
 }
 
+.login-back-button:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .login-content {
-  margin-top: 48px;
+  width: 100%;
+  max-width: 440px;
+  margin: 48px auto 0;
 }
 
 .login-title {
@@ -38,7 +49,9 @@
 }
 
 .login-input {
+  display: block;
   width: 100%;
+  min-width: 0;
   height: 52px;
   padding: 0 16px;
   border: 1px solid #dddddd;
@@ -54,12 +67,14 @@
 .login-error {
   margin: 8px 0 0;
   font-size: 14px;
+  line-height: 1.4;
   color: #d32f2f;
+  overflow-wrap: anywhere;
 }
 
 .login-submit-button {
   width: 100%;
-  height: 52px;
+  min-height: 52px;
   margin-top: 24px;
   border: none;
   border-radius: 12px;
@@ -67,4 +82,56 @@
   color: white;
   font-size: 16px;
   cursor: pointer;
+}
+
+.login-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-submit-button:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 20px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  .login-content {
+    margin-top: 40px;
+  }
+
+  .login-title {
+    font-size: 30px;
+  }
+
+  .login-subtitle {
+    font-size: 15px;
+  }
+
+  .login-form {
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-page {
+    padding: 16px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  .login-content {
+    margin-top: 32px;
+  }
+
+  .login-title {
+    font-size: 28px;
+  }
+
+  .login-input {
+    padding: 0 12px;
+  }
 }

@@ -1,3 +1,4 @@
+
 const API_URL = '/api'
 
 // ---------- Общая функция запросов ----------
@@ -14,10 +15,10 @@ async function apiRequest(url, options = {}) {
     },
   })
 
-  const data = await response.json()
+  const data = response.status === 204 ? null : await response.json()
 
   if (!response.ok) {
-    throw new Error(data.detail || 'Произошла ошибка запроса')
+    throw new Error(data?.detail || 'Произошла ошибка запроса')
   }
 
   return data
@@ -82,4 +83,41 @@ export async function deleteTask(taskId) {
 
 export async function getTaskSchedule(targetDate) {
   return apiRequest(`/tasks/schedule?target_date=${targetDate}`)
+}
+
+// ---------- Настройки пользователя ----------
+
+export async function getSettings() {
+  return apiRequest('/settings')
+}
+
+export async function updateSettings(settings) {
+  return apiRequest('/settings', {
+    method: 'PATCH',
+    body: JSON.stringify(settings),
+  })
+}
+
+// ---------- Уведомления ----------
+
+export async function getNotifications() {
+  return apiRequest('/notifications')
+}
+
+export async function markNotificationAsRead(notificationId) {
+  return apiRequest(`/notifications/${notificationId}/read`, {
+    method: 'PATCH',
+  })
+}
+
+export async function markAllNotificationsAsRead() {
+  return apiRequest('/notifications/read-all', {
+    method: 'PATCH',
+  })
+}
+
+export async function checkReminders() {
+  return apiRequest('/notifications/check-reminders', {
+    method: 'POST',
+  })
 }

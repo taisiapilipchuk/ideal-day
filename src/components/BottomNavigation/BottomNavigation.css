@@ -1,80 +1,148 @@
+
 /* ==================================================
-   НИЖНЯЯ НАВИГАЦИЯ
+   МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ
    ================================================== */
 
 .bottom-navigation {
   position: fixed;
+  right: 0;
   bottom: 0;
   left: 0;
   z-index: 100;
 
+  box-sizing: border-box;
   width: 100%;
-  height: 76px;
+  min-height: 64px;
 
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
 
-  background-color: #FFFFFF;
-  border-top: 1px solid #EAECF0;
-  padding: 0 16px;
+  /* Такие же вертикальные отступы, как у ПК-навигации */
+  padding: 8px 4px max(8px, env(safe-area-inset-bottom));
+
+  background: rgb(255 255 255 / 96%);
+  border-top: 1px solid #e9edf2;
+  backdrop-filter: blur(12px);
 }
 
 /* Пункт навигации */
 .bottom-navigation-item {
-  flex: 1;
-  height: 100%;
+  box-sizing: border-box;
 
   display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 3px;
 
-  border: none;
-  background: none;
-  padding: 0;
+  padding: 1px;
 
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+
+  color: #8b96aa;
+  font: inherit;
   cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: color 0.16s ease, background 0.16s ease;
 }
 
 /* Иконка */
 .bottom-navigation-icon {
-  width: 24px;
-  height: 24px;
   display: block;
 
-  background-color: #98A2B3;
+  font-family: 'Golos Text', Arial, sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
 
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-
-  transition: background-color 0.2s ease;
-}
-
-/* Активная иконка */
-.bottom-navigation-item.is-active .bottom-navigation-icon {
-  background-color: #5644D8;
+  color: #8b96aa;
+  transition: color 0.16s ease;
 }
 
 /* Название */
 .bottom-navigation-label {
-  font-family: 'Golos Text';
-  font-style: normal;
-  font-weight: 500;
-  font-size: 11px;
-  line-height: 14px;
-  color: #98A2B3;
+  display: block;
+  width: 100%;
+  overflow: hidden;
 
-  transition: color 0.2s ease;
+  font-family: 'Golos Text', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: #8b96aa;
+  transition: color 0.16s ease;
 }
 
 /* Активный пункт */
+.bottom-navigation-item.is-active {
+  color: #6046ed;
+  font-weight: 700;
+}
+
+.bottom-navigation-item.is-active .bottom-navigation-icon,
 .bottom-navigation-item.is-active .bottom-navigation-label {
-  color: #5644D8;
+  color: #6046ed;
+}
+
+/* Наведение */
+@media (hover: hover) {
+  .bottom-navigation-item:hover {
+    background: #f6f5ff;
+    color: #6046ed;
+  }
+
+  .bottom-navigation-item:hover .bottom-navigation-icon,
+  .bottom-navigation-item:hover .bottom-navigation-label {
+    color: #6046ed;
+  }
+}
+
+/* Клавиатурная доступность */
+.bottom-navigation-item:focus-visible {
+  outline: 2px solid #6046ed;
+  outline-offset: 2px;
+}
+
+/* Маленькие экраны */
+@media (max-width: 360px) {
+  .bottom-navigation {
+    padding-right: 2px;
+    padding-left: 2px;
+  }
+
+  .bottom-navigation-item {
+    gap: 3px;
+  }
+
+  .bottom-navigation-icon {
+    font-size: 20px;
+  }
+
+  .bottom-navigation-label {
+    font-size: 8px;
+    letter-spacing: -0.3px;
+  }
+}
+
+/* Уменьшение анимации */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-navigation-item,
+  .bottom-navigation-icon,
+  .bottom-navigation-label {
+    transition: none;
+  }
 }
