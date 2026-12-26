@@ -1,137 +1,387 @@
 
-.login-page {
+/* =========================================
+   ЕДИНЫЙ ДИЗАЙН ВХОДА ДЛЯ ПК И МОБИЛЬНЫХ
+========================================= */
+
+/* Скрываем старую десктопную версию */
+.login-desktop {
+  display: none;
+}
+
+/* Мобильный дизайн используется везде */
+.login-mobile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+
+  width: 100%;
+  max-width: 480px;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 24px;
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  padding: 48px 24px max(40px, env(safe-area-inset-bottom));
+
+  box-sizing: border-box;
+  overflow-x: hidden;
+
+  background: #ffffff;
+  color: #24232b;
+  font-family: 'Golos Text', Arial, sans-serif;
 }
 
-.login-back-button {
-  border: none;
-  background: none;
-  padding: 0;
-  font-size: 16px;
-  cursor: pointer;
+.login-mobile *,
+.login-mobile *::before,
+.login-mobile *::after {
+  box-sizing: border-box;
 }
 
-.login-back-button:focus-visible {
-  outline: 2px solid #6046ed;
-  outline-offset: 4px;
-  border-radius: 4px;
+.login-mobile::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 390px;
+
+  background-image: url('../assets/images/logo-image.png');
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+
+  content: '';
+  opacity: 0.18;
+  pointer-events: none;
 }
 
-.login-content {
-  width: 100%;
-  max-width: 440px;
-  margin: 48px auto 0;
+/* Кнопка назад больше не нужна */
+.login-mobile > .auth-back-button {
+  display: none;
 }
 
-.login-title {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 600;
+/* =========================================
+   ЗАГОЛОВОК И ЛОГОТИП
+========================================= */
+
+.login-mobile > .auth-intro {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  margin-top: 34px;
 }
 
-.login-subtitle {
-  margin: 12px 0 0;
-  font-size: 16px;
-  line-height: 1.5;
-}
+.auth-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 
-.login-form {
-  margin-top: 32px;
-}
-
-.login-label {
-  display: block;
-  margin-bottom: 8px;
+  color: #393443;
   font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-.login-input {
+.auth-logo::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6046ed;
+  content: '';
+}
+
+.auth-title {
+  margin: 24px 0 0;
+
+  color: #27232f;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.auth-subtitle {
+  max-width: 360px;
+  margin: 14px 0 0;
+
+  color: #77727f;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* =========================================
+   ФОРМА ВХОДА
+========================================= */
+
+.login-mobile > .auth-form {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: center;
+
+  width: 100%;
+  margin: 0;
+  padding-top: 36px;
+}
+
+.auth-field {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: 9px;
+
+  color: #45414d;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-input {
   display: block;
   width: 100%;
   min-width: 0;
-  height: 52px;
-  padding: 0 16px;
-  border: 1px solid #dddddd;
-  border-radius: 12px;
-  font-size: 16px;
+  height: 56px;
+  padding: 0 17px;
+
+  border: 1px solid #e6e3eb;
+  border-radius: 16px;
   outline: none;
+
+  background: #ffffff;
+  color: #292631;
+
+  font-family: inherit;
+  font-size: 15px;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.login-input:focus {
-  border-color: #222222;
+.auth-input::placeholder {
+  color: #aaa5b1;
 }
 
-.login-error {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #d32f2f;
-  overflow-wrap: anywhere;
+.auth-input:focus {
+  border-color: #8068ed;
+  box-shadow: 0 0 0 3px rgba(96, 70, 237, 0.09);
 }
 
-.login-submit-button {
+.auth-input[aria-invalid='true'] {
+  border-color: #d84c58;
+}
+
+/* Поле пароля и кнопка показа пароля */
+
+.auth-password-wrapper {
+  position: relative;
   width: 100%;
-  min-height: 52px;
-  margin-top: 24px;
+}
+
+.auth-password-wrapper .auth-input {
+  padding-right: 54px;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+
+  transform: translateY(-50%);
   border: none;
-  border-radius: 12px;
-  background: #222222;
-  color: white;
-  font-size: 16px;
+  background: transparent;
   cursor: pointer;
 }
 
-.login-submit-button:disabled {
+.auth-password-toggle img {
+  display: block;
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  opacity: 0.65;
+}
+
+/* Ошибки */
+
+.auth-error {
+  margin: 8px 0 0;
+
+  color: #d84c58;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   КНОПКА ВХОДА И РЕГИСТРАЦИЯ
+========================================= */
+
+.login-mobile > .auth-action {
+  grid-row: 3;
+  grid-column: 1;
+  align-self: end;
+
+  width: 100%;
+  margin-top: 24px;
+}
+
+.auth-submit-button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 20px;
+
+  border: none;
+  border-radius: 16px;
+
+  background: #6046ed;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.auth-submit-button:hover:not(:disabled) {
+  background: #5138d8;
+}
+
+.auth-submit-button:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.auth-submit-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.login-submit-button:focus-visible {
+.auth-register {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.auth-register-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  color: #85808c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-link {
+  padding: 0;
+  border: none;
+
+  background: transparent;
+  color: #6046ed;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+/* =========================================
+   ФОКУСИРОВКА И ДОСТУПНОСТЬ
+========================================= */
+
+.auth-password-toggle:focus-visible,
+.auth-link:focus-visible,
+.auth-submit-button:focus-visible {
   outline: 2px solid #6046ed;
-  outline-offset: 3px;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
-@media (max-width: 600px) {
-  .login-page {
-    padding: 20px;
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
-  }
-
-  .login-content {
-    margin-top: 40px;
-  }
-
-  .login-title {
-    font-size: 30px;
-  }
-
-  .login-subtitle {
-    font-size: 15px;
-  }
-
-  .login-form {
-    margin-top: 28px;
-  }
-}
+/* =========================================
+   УЗКИЕ ЭКРАНЫ
+========================================= */
 
 @media (max-width: 380px) {
-  .login-page {
-    padding: 16px;
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  .login-mobile {
+    padding: 28px 20px max(32px, env(safe-area-inset-bottom));
   }
 
-  .login-content {
-    margin-top: 32px;
+  .login-mobile > .auth-intro {
+    margin-top: 28px;
   }
 
-  .login-title {
-    font-size: 28px;
+  .login-mobile .auth-title {
+    margin-top: 20px;
+    font-size: 40px;
   }
 
-  .login-input {
-    padding: 0 12px;
+  .login-mobile .auth-subtitle {
+    font-size: 14px;
+  }
+
+  .login-mobile > .auth-form {
+    padding-top: 28px;
+  }
+
+  .login-mobile .auth-field {
+    margin-bottom: 18px;
+  }
+
+  .login-mobile > .auth-action {
+    margin-top: 20px;
+  }
+}
+
+/* =========================================
+   НИЗКИЕ ЭКРАНЫ
+========================================= */
+
+@media (max-height: 700px) {
+  .login-mobile {
+    padding-top: 18px;
+  }
+
+  .login-mobile > .auth-intro {
+    margin-top: 20px;
+  }
+
+  .login-mobile .auth-title {
+    margin-top: 14px;
+  }
+
+  .login-mobile > .auth-form {
+    padding-top: 20px;
+  }
+
+  .login-mobile .auth-field {
+    margin-bottom: 14px;
+  }
+
+  .login-mobile > .auth-action {
+    margin-top: 14px;
+  }
+}
+
+/* =========================================
+   УМЕНЬШЕНИЕ АНИМАЦИЙ
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-input,
+  .auth-submit-button {
+    transition: none;
   }
 }

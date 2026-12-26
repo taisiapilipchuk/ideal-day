@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import { registerUser, getCurrentUser } from './api'
 
-import StartPage from './pages/StartPage'
 import RegisterPage from './pages/RegisterPage'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
@@ -21,13 +20,29 @@ import SettingsPage from './pages/SettingsPage'
 import AppNavigation from './components/AppNavigation'
 import BottomNavigation from './components/BottomNavigation/BottomNavigation'
 
+const MOBILE_MEDIA_QUERY = '(max-width: 640px)'
+
+function getIsMobileViewport() {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches
+}
+
 function App() {
-  const [page, setPage] = useState('start')
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    getIsMobileViewport,
+  )
+
+  // Страница входа теперь является первой страницей приложения
+  // и для компьютера, и для телефона.
+  const [page, setPage] = useState('login')
+
   const [registrationError, setRegistrationError] = useState('')
   const [currentUser, setCurrentUser] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
   const [installPrompt, setInstallPrompt] = useState(null)
-  const [isMobileViewport, setIsMobileViewport] = useState(false)
 
   const [registrationData, setRegistrationData] = useState({
     username: '',
@@ -37,9 +52,10 @@ function App() {
     answers: ['', '', '', '', ''],
   })
 
-  // Определяем ширину экрана для выбора навигации.
+  // Изменяем только режим навигации при изменении ширины.
+  // Открытая страница входа или регистрации сохраняется.
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 640px)')
+    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY)
 
     function handleViewportChange() {
       setIsMobileViewport(mediaQuery.matches)
@@ -71,7 +87,7 @@ function App() {
       } catch {
         localStorage.removeItem('access_token')
         setCurrentUser(null)
-        setPage('start')
+        setPage('login')
       } finally {
         setCheckingAuth(false)
       }
@@ -164,7 +180,7 @@ function App() {
     localStorage.removeItem('access_token')
     setCurrentUser(null)
     setInstallPrompt(null)
-    setPage('start')
+    setPage('login')
   }
 
   function handleNavigate(nextPage) {
@@ -199,27 +215,22 @@ function App() {
         />
       )}
 
-      {page === 'start' && (
-        <StartPage
+      {page === 'login' && (
+        <LoginPage
+          onBack={() => setPage('login')}
+          onLogin={handleLogin}
           onRegister={() => setPage('register')}
-          onLogin={() => setPage('login')}
         />
       )}
 
       {page === 'register' && (
         <RegisterPage
-          onBack={() => setPage('start')}
+          onBack={() => setPage('login')}
+          onLogin={() => setPage('login')}
           onRegister={(data) => {
             updateRegistrationData(data)
             setPage('birthDate')
           }}
-        />
-      )}
-
-      {page === 'login' && (
-        <LoginPage
-          onBack={() => setPage('start')}
-          onLogin={handleLogin}
         />
       )}
 

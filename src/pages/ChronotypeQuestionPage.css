@@ -1,75 +1,412 @@
+
+/* =========================================
+   CHRONOTYPE TEST
+   ДИЗАЙН ИЗ FEATURE/AUTH
+========================================= */
+
 .chronotype-page {
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
   min-height: 100vh;
-  padding: 24px;
+  min-height: 100svh;
+
+  padding: 48px 20px;
+
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #20252b;
+
+  font-family: 'Golos Text', Arial, sans-serif;
 }
+
+.chronotype-page *,
+.chronotype-page *::before,
+.chronotype-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   ОСНОВНОЙ КОНТЕЙНЕР
+========================================= */
 
 .chronotype-content {
-  margin-top: 80px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+
+  width: 100%;
+  max-width: 440px;
+  min-height: calc(100svh - 96px);
+
+  margin: 0 auto;
 }
 
-.chronotype-progress {
-  margin: 0 0 16px;
-  font-size: 14px;
-  color: #777777;
+/* =========================================
+   ВЕРХНЯЯ ЧАСТЬ
+========================================= */
+
+.chronotype-header {
+  width: 100%;
 }
+
+.chronotype-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 24px;
+}
+
+.chronotype-back-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 0;
+  border: none;
+
+  background: transparent;
+  color: #667085;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+
+  cursor: pointer;
+}
+
+.chronotype-back-button:hover {
+  color: #5644d8;
+}
+
+.chronotype-step-label {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: #98a2b3;
+}
+
+/* =========================================
+   ПРОГРЕСС ТЕСТА
+========================================= */
+
+.chronotype-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  margin: 24px 0;
+}
+
+.chronotype-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chronotype-progress-question {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #20252b;
+}
+
+.chronotype-progress-percent {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #5644d8;
+}
+
+.chronotype-progress-bars {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.chronotype-progress-bar {
+  flex: 1;
+  height: 5px;
+
+  border-radius: 10px;
+  background-color: #e8ebef;
+}
+
+.chronotype-progress-bar.active {
+  background-color: #5644d8;
+}
+
+/* =========================================
+   ВОПРОС
+========================================= */
 
 .chronotype-title {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.3;
-  font-weight: 600;
+
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 38px;
+  line-height: 42px;
+
+  color: #20252b;
 }
+
+.chronotype-subtitle {
+  max-width: 350px;
+  margin: 12px 0 0;
+
+  font-family: 'Golos Text', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: 0.02em;
+
+  color: #667085;
+}
+
+/* =========================================
+   ВАРИАНТЫ ОТВЕТОВ
+========================================= */
 
 .chronotype-options {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 12px;
-  margin-top: 40px;
+
+  width: 100%;
+  padding: 28px 0;
 }
 
 .chronotype-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+
   width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid #dddddd;
-  border-radius: 12px;
-  background: white;
+  min-height: 58px;
+  padding: 14px;
+
+  background-color: transparent;
+  border: 1px solid #e8ebef;
+  border-radius: 14px;
+
+  color: #20252b;
+
+  font-family: 'Golos Text', sans-serif;
   font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
   text-align: left;
+
   cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .chronotype-option:hover {
-  border-color: #222222;
+  border-color: #b7adeb;
 }
 
 .chronotype-option.selected {
-  border-color: #222222;
-  background: #eeeeee;
+  border: 1.5px solid #5644d8;
+  background-color: #f4f2ff;
 }
 
-.chronotype-next-button {
-  width: 100%;
-  height: 52px;
-  margin-top: 24px;
-  border: none;
-  border-radius: 12px;
-  background: #222222;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
+.chronotype-option-text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+
+  color: #20252b;
+
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.chronotype-back-button {
-  border: none;
-  background: none;
-  padding: 0;
-  font-size: 16px;
-  cursor: pointer;
+.chronotype-option.selected .chronotype-option-text {
+  color: #5644d8;
 }
+
+/* =========================================
+   КРУГЛЫЙ ИНДИКАТОР ВЫБОРА
+========================================= */
+
+.chronotype-radio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 25px;
+  height: 25px;
+
+  flex-shrink: 0;
+
+  border: 0.67px solid #98a2b3;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.chronotype-option.selected .chronotype-radio {
+  border-color: #5644d8;
+}
+
+.chronotype-radio-selected {
+  width: 17px;
+  height: 17px;
+
+  border-radius: 50%;
+  background-color: #5644d8;
+}
+
+/* =========================================
+   ОШИБКИ
+========================================= */
 
 .chronotype-error {
-  margin: 8px 0 0;
-  font-size: 14px;
-  color: #d32f2f;
+  margin: 0 0 12px;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+
+  color: #d64545;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   КНОПКА ПРОДОЛЖИТЬ
+========================================= */
+
+.chronotype-next-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 20px;
+
+  margin-top: 0;
+
+  border: none;
+  border-radius: 16px;
+
+  background: #5644d8;
+  color: #ffffff;
+
+  font-family: 'Golos Text', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chronotype-next-button:hover {
+  background: #4937c5;
+  box-shadow: 0 6px 18px rgba(86, 68, 216, 0.18);
+}
+
+.chronotype-next-button:active {
+  transform: scale(0.985);
+}
+
+.chronotype-next-button:focus-visible,
+.chronotype-back-button:focus-visible,
+.chronotype-option:focus-visible {
+  outline: 2px solid #5644d8;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* =========================================
+   УЗКИЕ ЭКРАНЫ
+========================================= */
+
+@media (max-width: 380px) {
+  .chronotype-page {
+    padding: 28px 18px;
+  }
+
+  .chronotype-content {
+    min-height: calc(100svh - 56px);
+  }
+
+  .chronotype-title {
+    font-size: 34px;
+    line-height: 38px;
+  }
+
+  .chronotype-options {
+    gap: 10px;
+    padding: 22px 0;
+  }
+
+  .chronotype-option {
+    min-height: 54px;
+    padding: 12px;
+    font-size: 14px;
+  }
+}
+
+/* =========================================
+   НИЗКИЕ ЭКРАНЫ
+========================================= */
+
+@media (max-height: 700px) {
+  .chronotype-page {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .chronotype-content {
+    min-height: calc(100svh - 40px);
+  }
+
+  .chronotype-progress {
+    margin: 18px 0;
+  }
+
+  .chronotype-title {
+    font-size: 34px;
+    line-height: 38px;
+  }
+
+  .chronotype-options {
+    gap: 8px;
+    padding: 16px 0;
+  }
+
+  .chronotype-option {
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+}
+
+/* =========================================
+   УМЕНЬШЕНИЕ АНИМАЦИЙ
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .chronotype-option,
+  .chronotype-next-button {
+    transition: none;
+  }
 }

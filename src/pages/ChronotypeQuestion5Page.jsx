@@ -17,7 +17,7 @@ function ChronotypeQuestion5Page({ onForward, onBack }) {
   function handleForward() {
     setSelectedAnswerError('')
 
-    if (selectedAnswer === '') {
+    if (!selectedAnswer) {
       setSelectedAnswerError('Выберите вариант ответа')
       return
     }
@@ -26,51 +26,95 @@ function ChronotypeQuestion5Page({ onForward, onBack }) {
   }
 
   return (
-    <div className="chronotype-page">
+    <main className="chronotype-page">
       <div className="chronotype-content">
-        <button
-          className="chronotype-back-button"
-          onClick={onBack}
-        >
-          ← Назад
-        </button>
+        <header className="chronotype-header">
+          <div className="chronotype-top">
+            <button
+              className="chronotype-back-button"
+              type="button"
+              onClick={onBack}
+            >
+              ← Назад
+            </button>
 
-        <p className="chronotype-progress">
-          Вопрос 5 из 5
-        </p>
+            <span className="chronotype-step-label">
+              ТЕСТ ХРОНОТИПА
+            </span>
+          </div>
 
-        <h1 className="chronotype-title">
-          К какому типу людей вы себя относите?
-        </h1>
+          <div className="chronotype-progress">
+            <div className="chronotype-progress-info">
+              <span className="chronotype-progress-question">
+                Вопрос 5 из 5
+              </span>
+
+              <span className="chronotype-progress-percent">
+                100%
+              </span>
+            </div>
+
+            <div className="chronotype-progress-bars">
+              {[1, 2, 3, 4, 5].map((step) => (
+                <span
+                  key={step}
+                  className="chronotype-progress-bar active"
+                />
+              ))}
+            </div>
+          </div>
+
+          <h1 className="chronotype-title">
+            К какому типу людей вы себя относите?
+          </h1>
+
+          <p className="chronotype-subtitle">
+            Выбери вариант, который лучше всего описывает твой естественный ритм.
+          </p>
+        </header>
 
         <div className="chronotype-options">
           {answers.map((answer) => (
             <button
               key={answer}
+              type="button"
               className={`chronotype-option ${
                 selectedAnswer === answer ? 'selected' : ''
               }`}
-              onClick={() => setSelectedAnswer(answer)}
+              onClick={() => {
+                setSelectedAnswer(answer)
+                setSelectedAnswerError('')
+              }}
+              aria-pressed={selectedAnswer === answer}
             >
-              {answer}
+              <span className="chronotype-option-text">
+                {answer}
+              </span>
+
+              <span className="chronotype-radio">
+                {selectedAnswer === answer && (
+                  <span className="chronotype-radio-selected" />
+                )}
+              </span>
             </button>
           ))}
         </div>
 
+        {selectedAnswerError && (
+          <p className="chronotype-error" role="alert">
+            {selectedAnswerError}
+          </p>
+        )}
+
         <button
           className="chronotype-next-button"
+          type="button"
           onClick={handleForward}
         >
           Продолжить
         </button>
-
-        {selectedAnswerError && (
-          <p className="chronotype-error">
-            {selectedAnswerError}
-          </p>
-        )}
       </div>
-    </div>
+    </main>
   )
 }
 
