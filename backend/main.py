@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-from database import SessionLocal
+from database import get_db
+from sqlalchemy.exc import IntegrityError
 from schemas import (
     UserCreate,
     UserResponse,
@@ -18,14 +19,6 @@ from recommendations import generate_recommendations
 from scheduler import create_schedule
 
 app = FastAPI()
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @app.get("/")
@@ -65,7 +58,12 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     if crud.get_user_by_username(db, user_data.username):
         raise HTTPException(status_code=400, detail="Имя пользователя уже занято")
 
-    return crud.create_user(db, user_data)
+    try:
+        return crud.create_user(db, user_data)
+    except IntegrityError as exc:
+        if getattr(exc.orig, "pgcode", None) == "23505":
+            raise HTTPException(400, "Email или имя пользователя уже заняты") from exc
+        raise
 
 
 @app.post("/api/login")
@@ -174,12 +172,27 @@ def get_tasks(
     return crud.get_all_tasks(db, user_id)
 
 
+def validate_interval(start_time, end_time, deadline_time, duration):
+    def minutes(value):
+        return value.hour * 60 + value.minute
+
+    if start_time is None:
+        if end_time is not None:
+            raise HTTPException(422, "Для окончания укажите начало задачи")
+        return
+    start = minutes(start_time)
+    end = minutes(end_time) if end_time else start + duration
+    if end <= start or end > 1440 or (deadline_time and end > minutes(deadline_time)):
+        raise HTTPException(422, "Некорректный интервал или превышен дедлайн")
+
+
 @app.post("/api/tasks", response_model=TaskResponse, status_code=201)
 def create_task(
     task_data: TaskCreate,
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    validate_interval(task_data.start_time, task_data.end_time, task_data.deadline_time, task_data.duration)
     return crud.create_task(db, user_id, task_data)
 
 
@@ -222,6 +235,11 @@ def update_task(
     if not task:
         raise HTTPException(status_code=404, detail="Задача не найдена")
 
+    fields = {"start_time", "end_time", "duration", "deadline_time"}
+    if fields & task_data.model_fields_set:
+        interval = {key: getattr(task, key) for key in fields}
+        interval.update(task_data.model_dump(include=fields, exclude_unset=True))
+        validate_interval(**interval)
     return crud.update_task(db, task, task_data)
 
 
