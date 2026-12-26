@@ -1,5 +1,6 @@
 from datetime import date
 from sqlalchemy.orm import Session
+from sqlalchemy.dialects.postgresql import insert
 from models import User, Task, BiorhythmLog
 from pwdlib import PasswordHash
 from schemas import UserCreate, TaskCreate, TaskUpdate
@@ -100,7 +101,7 @@ def save_biorhythm_cache(
     emotional: float,
     intellectual: float,
 ):
-    log = BiorhythmLog(
+    statement = insert(BiorhythmLog).values(
         user_id=user_id,
         date=target_date,
         physical=physical,
@@ -108,7 +109,6 @@ def save_biorhythm_cache(
         intellectual=intellectual,
     )
 
-    db.add(log)
+    db.execute(statement.on_conflict_do_nothing(index_elements=["user_id", "date"]))
     db.commit()
-    db.refresh(log)
-    return log
+    return get_biorhythm_cache(db, user_id, target_date)
