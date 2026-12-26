@@ -1,6 +1,9 @@
+
+import os
 from datetime import date, datetime, time, timedelta
 
 from fastapi import FastAPI, Depends, HTTPException, Query, Path
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -92,6 +95,27 @@ app = FastAPI(
             "description": "Получение уведомлений и управление ими.",
         },
     ],
+)
+
+# ---------- CORS ----------
+
+cors_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173",
+)
+
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in cors_origins.split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
